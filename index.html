@@ -282,14 +282,8 @@
                     <button onclick="app.copySummary('patient')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-100 transition-colors" title="複製病人衛教用停藥清單">
                         <i class="ph ph-user-list text-sm"></i> 衛教文字
                     </button>
-                    <button onclick="app.exportToCSV()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-100 transition-colors">
-                        <i class="ph ph-download-simple text-sm"></i> CSV
-                    </button>
-                    <button onclick="app.openPrintView('soap')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-500/85 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition-colors" title="開啟術前藥事照護紀錄 (SOAP)">
-                        <i class="ph ph-clipboard-text text-sm"></i> SOAP 紀錄
-                    </button>
-                    <button onclick="app.openPrintView('handout')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-clinical-500 hover:bg-clinical-600 text-white text-xs font-bold shadow-sm transition-colors" title="開啟病人術前用藥評估建議單">
-                        <i class="ph ph-printer text-sm"></i> 匯出建議單
+                    <button onclick="app.openPrintView('soap')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-clinical-500 hover:bg-clinical-600 text-white text-xs font-bold shadow-sm transition-colors" title="開啟術前藥事照護紀錄 (SOAP) 與病人術前用藥評估建議單">
+                        <i class="ph ph-export text-sm"></i> 匯出表單
                     </button>
                     <button onclick="app.openModal('confirm-clear-modal')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-semibold transition-colors" title="清空目前所有評估項目">
                         <i class="ph ph-trash text-sm"></i>
@@ -1106,7 +1100,14 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 mb-0.5">主治醫師</label>
-                            <input type="text" id="pt-doctor" oninput="app.onPatientInfoChange()" class="field-control px-2.5 py-1.5 text-xs" placeholder="例：陳○○ 醫師">
+                            <select id="pt-doctor-select" onchange="app.onDoctorSelectChange(this.value)" class="field-control px-2 py-1.5 text-xs">
+                                <option value="">未填</option>
+                                <option value="王會文醫師">王會文醫師</option>
+                                <option value="陳榮俊醫師">陳榮俊醫師</option>
+                                <option value="曾豐仁醫師">曾豐仁醫師</option>
+                                <option value="__custom__">自行輸入…</option>
+                            </select>
+                            <input type="text" id="pt-doctor-custom" oninput="app.onPatientInfoChange()" class="hidden field-control px-2.5 py-1 text-xs mt-1" placeholder="請輸入主治醫師姓名">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 mb-0.5">診斷</label>
@@ -1162,7 +1163,7 @@
                     <!-- 第 1 排：服藥順從性、保健品、衛教 -->
                     <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-700 font-medium">
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-adherent" checked onchange="app.onSoapCheckChange('adherent')" class="accent-slate-900"> 規則服藥／順從性良好</label>
-                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-no-otc" checked onchange="app.onSoapCheckChange('no-otc')" class="accent-slate-900"> 否認併用保健品／中草藥／成藥</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-no-otc" checked onchange="app.onSoapCheckChange('no-otc')" class="accent-slate-900"> 回覆未併用保健品／中草藥／成藥</label>
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-has-otc" onchange="app.onSoapCheckChange('has-otc')" class="accent-amber-600"> 有併用保健品／中草藥（需留意停用）</label>
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-educated" checked onchange="app.onSoapCheckChange('educated')" class="accent-clinical-600"> 已完成病人／家屬口頭衛教</label>
                     </div>
@@ -1285,7 +1286,7 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="px-3 py-1 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
-                                <span class="text-[11px] font-bold tracking-wide text-slate-900">客觀資料｜評估用藥明細與相關檢驗數據</span>
+                                <span class="text-[11px] font-bold tracking-wide text-slate-900">客觀資料｜評估用藥明細</span>
                                 <span class="print-hide text-[10px] font-mono text-slate-500">AUTO-FILLED</span>
                             </div>
                             <div class="p-2.5">
@@ -1321,7 +1322,7 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="px-3 py-1 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
-                                <span class="text-[11px] font-bold tracking-wide text-slate-900">照護計畫｜術前停藥時程、術後復藥、跨團隊溝通與病人衛教</span>
+                                <span class="text-[11px] font-bold tracking-wide text-slate-900">照護計畫｜術前停藥建議與病人衛教追蹤</span>
                                 <span class="print-hide text-[10px] font-mono text-slate-500">AUTO-PLANNED</span>
                             </div>
                             <div class="p-2.5">
@@ -2926,7 +2927,7 @@
                     ui.updateSyncStatus('loading', '同步中…');
                     try {
                         await db.loadPreop(force);
-                        ui.updateSyncStatus('partial', `術前庫 ${preopDb.length} 筆`);
+                        ui.updateSyncStatus('partial', '同步中…');
                         ui.renderLookup();
 
                         if (force && medList.length > 0) {
@@ -2937,7 +2938,7 @@
 
                         // 背景載入健保完整藥檔（供健保碼帶中文名、外觀圖片與商品名反查）
                         db.loadDrugDb(force).then(() => {
-                            ui.updateSyncStatus('ok', `已同步 · ${preopDb.length} 成分`);
+                            ui.updateSyncStatus('ok', '已同步');
                             if (medList.length > 0) {
                                 let cnt = 0;
                                 medList.forEach(m => { if (clinical.matchSingleMed(m)) cnt++; });
@@ -2950,7 +2951,7 @@
                                 utils.toast('雲端資料庫已重新同步');
                             }
                         }).catch(() => {
-                            ui.updateSyncStatus('partial', `術前庫 ${preopDb.length} 筆`);
+                            ui.updateSyncStatus('partial', '已同步');
                         });
                     } catch (err) {
                         console.error(err);
@@ -3752,10 +3753,25 @@
                     else api.updatePrintView();
                 },
 
+                onDoctorSelectChange: (val) => {
+                    const customInput = document.getElementById('pt-doctor-custom');
+                    const isCustom = val === '__custom__';
+                    if (customInput) {
+                        customInput.classList.toggle('hidden', !isCustom);
+                        if (isCustom) customInput.focus();
+                        else customInput.value = '';
+                    }
+                    api.onPatientInfoChange();
+                },
+
                 getPatientInfo: () => {
                     const dobRaw = (document.getElementById('pt-dob')?.value || '').trim();
                     const parsedDob = utils.parseRocDob(dobRaw);
                     const rawClcr = (document.getElementById('pt-clcr')?.value || '').trim();
+                    const docSel = document.getElementById('pt-doctor-select')?.value || '';
+                    const doctor = docSel === '__custom__'
+                        ? (document.getElementById('pt-doctor-custom')?.value || '').trim()
+                        : docSel.trim();
                     return {
                         name: (document.getElementById('pt-name')?.value || '').trim(),
                         gender: (document.getElementById('pt-gender')?.value || '').trim(),
@@ -3763,7 +3779,7 @@
                         dob: parsedDob.display,
                         ageStr: parsedDob.ageStr,
                         mrn: (document.getElementById('pt-mrn')?.value || '').trim(),
-                        doctor: (document.getElementById('pt-doctor')?.value || '').trim(),
+                        doctor,
                         diagnosis: (document.getElementById('pt-diagnosis')?.value || '').trim(),
                         procedure: (document.getElementById('pt-procedure')?.value || '').trim(),
                         opDate: (document.getElementById('pt-opdate')?.value || state.surgeryDate || '').trim(),
@@ -3798,10 +3814,11 @@
                 },
 
                 clearPatientInfo: () => {
-                    ['pt-name', 'pt-gender', 'pt-nid', 'pt-dob', 'pt-mrn', 'pt-doctor', 'pt-diagnosis', 'pt-procedure', 'pt-clcr'].forEach(id => {
+                    ['pt-name', 'pt-gender', 'pt-nid', 'pt-dob', 'pt-mrn', 'pt-doctor-select', 'pt-doctor-custom', 'pt-diagnosis', 'pt-procedure', 'pt-clcr'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) el.value = '';
                     });
+                    document.getElementById('pt-doctor-custom')?.classList.add('hidden');
                     api.onPatientClcrChange('');
                     utils.toast('已清除基本資料欄位', 'info');
                 },
@@ -3840,6 +3857,7 @@
                     }
 
                     state.soapDirty.s = false;
+                    state.soapDirty.a = false;
                     if (kind === 'educated') state.soapDirty.p = false;
                     api.regenerateSoap(false);
                 },
@@ -3940,7 +3958,7 @@
                         if (habits.length > 0) {
                             sLines.push(`・社會史（菸／酒／檳榔）：有${habits.join('、')}史；已衛教術前戒除有助降低麻醉與傷口癒合併發症風險。`);
                         } else if (isSocNone) {
-                            sLines.push('・社會史（菸／酒／檳榔）：否認抽菸、喝酒及嚼食檳榔。');
+                            sLines.push('・社會史（菸／酒／檳榔）：回覆無抽菸、喝酒及嚼食檳榔習慣。');
                         } else {
                             sLines.push('・社會史（菸／酒／檳榔）：待詢問。');
                         }
@@ -3948,7 +3966,7 @@
                         if (isHasOtc) {
                             sLines.push('・保健品／中草藥／成藥：病人自述有併用保健食品、中草藥或成藥（如銀杏、魚油、人參、大蒜精、NSAIDs 等），已進一步確認品項並納入停藥評估。');
                         } else if (isNoOtc) {
-                            sLines.push('・保健品／中草藥／成藥：經詢問病人／家屬否認併用銀杏、魚油、人參、大蒜精、活血中藥或自購消炎止痛藥。');
+                            sLines.push('・保健品／中草藥／成藥：經詢問病人／家屬回覆未併用銀杏、魚油、人參、大蒜精、活血中藥或自購消炎止痛藥。');
                         } else {
                             sLines.push('・保健品／中草藥／成藥：待向病人／家屬確認是否併用銀杏、魚油、中草藥或成藥。');
                         }
@@ -3956,78 +3974,71 @@
                         if (sTa) sTa.value = sLines.join('\n');
                     }
 
-                    // 自動組裝 O（客觀資料）
+                    // 自動組裝 O（客觀資料：單純保留用藥明細，不含中文名與藥理分類）
                     if (!state.soapDirty.o) {
                         const oLines = [];
-                        oLines.push(`・評估來源：健保雲端藥歷／自備藥／UD 處方，共計 ${medList.length} 筆用藥（術前須提前停藥 ${stopItems.length} 筆、手術當日停用 ${samedayItems.length} 筆、評估續用 ${continueItems.length} 筆）。`);
-                        oLines.push(`・臨床背景：主治醫師：${pt.doctor || '未填'}｜最近一次 ClCr：${pt.clcr || '未提供'}｜診斷：${pt.diagnosis || '未填寫'}｜手術出血風險：${riskLabel}。`);
                         if (medList.length === 0) {
-                            oLines.push('・目前用藥明細：（尚未加入評估藥品）');
+                            oLines.push('（尚未加入評估藥品）');
                         } else {
-                            oLines.push('・目前評估用藥明細：');
                             medList.forEach((m, i) => {
-                                const nm = [m.brandName, m.chBrandName ? `(${m.chBrandName})` : ''].filter(Boolean).join(' ');
-                                const parts = [nm];
+                                const parts = [m.brandName || m.genericName || '未命名藥品'];
                                 if (m.genericName) parts.push(`成分: ${m.genericName}`);
-                                if (m.pharmClass) parts.push(`分類: ${m.pharmClass}`);
                                 if (m.usage) parts.push(`用法: ${m.usage}`);
-                                oLines.push(`  ${i + 1}. ${parts.join('｜')}`);
+                                oLines.push(`${i + 1}. ${parts.join('｜')}`);
                             });
                         }
                         const oTa = document.getElementById('soap-o');
                         if (oTa) oTa.value = oLines.join('\n');
                     }
 
-                    // 自動組裝 A（專業評估：依藥理分類智慧判讀）
+                    // 自動組裝 A（專業評估：與 S 連動之精簡臨床段落）
                     if (!state.soapDirty.a) {
-                        const aLines = [];
-                        const allClasses = medList.map(m => `${m.pharmClass} ${m.genericName}`.toLowerCase()).join(' | ');
-                        const hasDOAC = /doac|rivaroxaban|apixaban|edoxaban|dabigatran/.test(allClasses);
-                        const hasVKA = /vka|warfarin/.test(allClasses);
-                        const hasAntiplatelet = /p2y12|抗血小板|clopidogrel|ticagrelor|prasugrel|ticlopidine|aspirin|cilostazol|dipyridamole/.test(allClasses);
-                        const hasSGLT2 = /sglt2|gliflozin/.test(allClasses);
-                        const hasGLP1 = /glp-1|semaglutide|liraglutide|dulaglutide|tirzepatide|lixisenatide/.test(allClasses);
-                        const hasDM = /胰島素|insulin|biguanide|metformin|sulfonylurea|dpp-4|glinide|tzd|glucosidase/.test(allClasses);
-                        const hasBP = /acei|arb|diuretics/.test(allClasses);
-                        const hasGinkgo = /ginkgo|銀杏/.test(allClasses);
+                        const procLabel = pt.procedure || '預計之手術／處置';
+                        const riskSentence = state.surgicalRisk === 'high' ? '屬高出血風險手術' : '屬中低出血風險手術';
 
-                        aLines.push(`1. 本次手術／處置評估屬「${riskLabel}」，經比對病人現行用藥，共有 ${stopItems.length + samedayItems.length} 筆藥品需於術前調整或暫停使用。`);
-                        let idx = 2;
-                        if (hasDOAC) {
-                            aLines.push(`${idx++}. 【抗凝血劑 DOAC】術中具出血風險，停藥天數須綜合出血風險與腎功能（ClCr：${pt.clcr || '建議確認最近一次檢驗值'}）調整；若為極低出血風險處置可與醫師討論是否不停藥。`);
+                        const adhereTxt = isAdherent ? '服藥順從性佳' : '平時服藥順從性待進一步確認';
+                        let otcTxt = '';
+                        if (isHasOtc) {
+                            otcTxt = '，惟自述有併用保健品／中草藥／成藥（需一併納入術前停藥考量）';
+                        } else if (isNoOtc) {
+                            otcTxt = '且無併用具活血或抗血小板作用之保健品／中草藥／自購 NSAIDs';
+                        } else {
+                            otcTxt = '（保健品／中草藥／自購 NSAIDs 使用情形待確認）';
                         }
-                        if (hasVKA) {
-                            aLines.push(`${idx++}. 【抗凝血劑 Warfarin】停藥天數須依術前 INR 值評估（術前 24 小時目標 INR < 1.5）；若屬高栓塞風險病人須評估是否進行 Bridging 治療。`);
+
+                        const allClasses = medList.map(m => `${m.pharmClass} ${m.genericName}`.toLowerCase()).join(' | ');
+                        const hasAntithromb = /doac|rivaroxaban|apixaban|edoxaban|dabigatran|vka|warfarin|p2y12|抗血小板|clopidogrel|ticagrelor|prasugrel|ticlopidine|aspirin|cilostazol|dipyridamole|lmwh|enoxaparin|ufh|heparin/.test(allClasses);
+                        const hasOtherStop = stopItems.concat(samedayItems).some(({ m }) => !/doac|rivaroxaban|apixaban|edoxaban|dabigatran|vka|warfarin|p2y12|抗血小板|clopidogrel|ticagrelor|prasugrel|ticlopidine|aspirin|cilostazol|dipyridamole|lmwh|enoxaparin|ufh|heparin/i.test(`${m.pharmClass} ${m.genericName}`));
+
+                        let riskSourceTxt = '';
+                        if (hasAntithromb && hasOtherStop) {
+                            riskSourceTxt = '目前術前出血風險主要來自處方抗血栓藥物，另合併需術前調整之代謝／血壓用藥（如 O 欄所示），建議依腎功能與手術出血風險進行停藥調整。';
+                        } else if (hasAntithromb) {
+                            riskSourceTxt = '目前術前出血風險主要來自處方抗血栓藥物（如 O 欄所示），建議依腎功能與手術出血風險進行停藥調整。';
+                        } else if (hasOtherStop) {
+                            riskSourceTxt = '目前無處方抗血栓藥物，惟合併需術前暫停或調整之用藥（如 O 欄所示），建議依腎功能與手術出血風險進行停藥調整。';
+                        } else {
+                            riskSourceTxt = '目前評估之處方用藥中無需提前停用之抗血栓或高風險藥物（如 O 欄所示），建議依臨床狀況與手術出血風險評估調整。';
                         }
-                        if (hasAntiplatelet) {
-                            aLines.push(`${idx++}. 【抗血小板藥物】具術中出血與停藥後支架／心血管栓塞雙重風險；務必確認是否於心肌梗塞後 12 個月內、冠狀動脈支架後 6 個月內、中風後 3 個月內或具頭頸動脈支架，高風險者須先照會原處方醫師。`);
+
+                        const extraNotes = [];
+                        if (isHasAllergy || allergyDetail) {
+                            extraNotes.push(`另須留意過敏史（${allergyDetail || '詳見 S 欄'}）`);
                         }
-                        if (hasSGLT2) {
-                            aLines.push(`${idx++}. 【SGLT2 抑制劑】圍手術期禁食與壓力狀態下可能誘發正常血糖型酮酸中毒（euglycemic DKA）及低血容風險，建議術前 3 天停用。`);
+                        if (habits.length > 0) {
+                            extraNotes.push(`具${habits.join('、')}史，建議術前戒除以降低麻醉及傷口風險`);
                         }
-                        if (hasGLP1) {
-                            aLines.push(`${idx++}. 【GLP-1 / GIP 受體致效劑】可能延緩胃排空並增加全身麻醉時吸入性肺炎風險，須依每日／每週劑型評估提前停用。`);
-                        }
-                        if (hasDM) {
-                            aLines.push(`${idx++}. 【降血糖藥物／胰島素】考量術前禁食可能導致低血糖，以及 Metformin 於腎功能波動或使用顯影劑時之乳酸中毒風險，手術當日須依禁食狀態調整並加強血糖監測。`);
-                        }
-                        if (hasBP) {
-                            aLines.push(`${idx++}. 【ACEI／ARB／利尿劑】術中可能增加低血壓風險；惟若病人合併心衰竭或難治型高血壓，請依個別臨床與體液狀態與醫師確認是否續用或手術當日暫停。`);
-                        }
-                        if (hasGinkgo) {
-                            aLines.push(`${idx++}. 【銀杏萃取物】具抑制血小板凝集作用，建議術前至少停用 36 小時以降低出血風險。`);
-                        }
-                        if (idx === 2) {
-                            aLines.push('2. 目前評估之常規藥品中未檢出高出血風險抗血栓劑或需提前多日停用之高警訊血糖藥物，實際用藥仍須配合麻醉與執刀醫師評估。');
-                        }
+                        const extraStr = extraNotes.length > 0 ? `${extraNotes.join('；')}。` : '';
+
+                        const aText = `病人預計接受 ${procLabel}（${riskSentence}），經評估${adhereTxt}${otcTxt}，${riskSourceTxt}${extraStr}`;
                         const aTa = document.getElementById('soap-a');
-                        if (aTa) aTa.value = aLines.join('\n');
+                        if (aTa) aTa.value = aText;
                     }
 
-                    // 自動組裝 P（照護計畫）
+                    // 自動組裝 P（照護計畫：不呈現復藥建議、移除跨團隊溝通段落、精簡病人衛教文字）
                     if (!state.soapDirty.p) {
                         const pLines = [];
-                        pLines.push('1. 術前停藥與術後復藥建議（僅供參考，須與原處方及執刀醫師確認）：');
+                        pLines.push('1. 術前停藥建議（僅供參考，須與原處方及執刀醫師確認）：');
                         if (actionable.length === 0) {
                             pLines.push('   ・目前清單中無特別須提前停用之藥品，請依原醫囑與麻醉科禁食指示服藥。');
                         } else {
@@ -4035,14 +4046,11 @@
                                 const nm = m.chBrandName ? `${m.brandName}（${m.chBrandName}）` : (m.brandName || m.genericName);
                                 const adv = info.crclHint ? `${m.stopAdvice.replace(/\n+/g, ' ')}（依 CrCl ${state.crcl}：${info.crclHint}）` : m.stopAdvice.replace(/\n+/g, ' ');
                                 const dt = info.dateInfo ? ` → 【${info.dateInfo.text}】` : '';
-                                const res = m.resumeAdvice ? `；復藥：${m.resumeAdvice.replace(/\n+/g, ' ')}` : '';
-                                pLines.push(`   ・${nm}：${adv}${dt}${res}`);
+                                pLines.push(`   ・${nm}：${adv}${dt}`);
                             });
                         }
 
-                        const needConsult = actionable.some(({ m }) => /doac|vka|p2y12|抗血小板|warfarin|aspirin/i.test(`${m.pharmClass} ${m.genericName}`));
-                        pLines.push(`2. 跨團隊溝通建議：${needConsult ? '建議於停藥執行前照會原處方醫師及執刀／麻醉醫師，確認個別化出血與栓塞風險平衡及術後復藥時機。' : '將本次術前用藥整合結果提供執刀與麻醉團隊參考，依病人術前生理狀態個別化調整。'}`);
-                        pLines.push(`3. 病人衛教與後續追蹤：${isEducated ? '已向病人／家屬清楚說明停藥日期與注意事項，並提供書面「病人術前用藥評估建議單」。' : '擬向病人／家屬進行口頭衛教並交付書面「病人術前用藥評估建議單」。'}提醒停藥期間若出現胸悶胸痛、單側肢體無力、言語不清、呼吸喘或單腳腫痛等疑似血栓症狀請立即就醫，切勿自行調整或提前復藥；術後待止血穩定並經醫師評估後再依指示恢復用藥。`);
+                        pLines.push(`2. 病人衛教與後續追蹤：${isEducated ? '已向病人／家屬清楚說明停藥日期與注意事項，並提供書面「病人術前用藥評估建議單」。' : '擬向病人／家屬清楚說明停藥日期與注意事項，並提供書面「病人術前用藥評估建議單」。'}`);
 
                         const pTa = document.getElementById('soap-p');
                         if (pTa) pTa.value = pLines.join('\n');
