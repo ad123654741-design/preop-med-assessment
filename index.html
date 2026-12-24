@@ -196,8 +196,12 @@
         .toast-enter { animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .toast-leave { animation: toastOut 0.2s ease-out forwards; }
 
-        /* 列印專用樣式 */
+        /* 列印專用樣式：統一向量線寬避免 PDF 框線粗細不均 */
         @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
             html, body {
                 height: auto !important;
                 max-height: none !important;
@@ -220,10 +224,43 @@
                 margin: 8mm;
                 size: A4 portrait;
             }
-            table { page-break-inside: auto; }
+            table { page-break-inside: auto; border-collapse: collapse !important; }
             tr, .print-card { page-break-inside: avoid; break-inside: avoid; }
             thead { display: table-header-group; }
             .swiss-input { border-radius: 0 !important; }
+            .swiss-outer-box {
+                border: 0.75pt solid #0f172a !important;
+            }
+            .swiss-row-sep {
+                border-top: 0.75pt solid #0f172a !important;
+            }
+            .swiss-sub-sep {
+                border-bottom: 0.5pt solid #cbd5e1 !important;
+            }
+            #soap-patient-table {
+                border-collapse: collapse !important;
+                border: none !important;
+            }
+            #soap-patient-table tr:not(:last-child) td {
+                border-bottom: 0.5pt solid #cbd5e1 !important;
+            }
+            #soap-patient-table td:not(:last-child) {
+                border-right: 0.5pt solid #cbd5e1 !important;
+            }
+            #soap-patient-table tr:last-child td {
+                border-bottom: none !important;
+            }
+            #soap-patient-table td:last-child {
+                border-right: none !important;
+            }
+            #print-handout-sheet table,
+            #print-handout-sheet th,
+            #print-handout-sheet td {
+                border: 0.75pt solid #64748b !important;
+            }
+            #print-handout-sheet .print-card {
+                border: 0.75pt solid #64748b !important;
+            }
             body.print-mode-both #print-soap-sheet,
             body.print-mode-both #print-handout-sheet {
                 display: block !important;
@@ -1239,29 +1276,31 @@
                     </div>
                 </div>
 
-                <!-- 10 欄病人基本資料格線表（無圓角、精細框線） -->
-                <div class="border border-slate-900 rounded-none">
+                <!-- 10 欄病人基本資料表格（採 border-collapse 單線框，徹底消除右側／底部雙重框線粗細不均） -->
+                <div class="swiss-outer-box border border-slate-900 rounded-none overflow-hidden">
                     <div class="bg-slate-900 text-white px-3 py-1 text-[10px] font-mono font-bold uppercase tracking-[0.15em] flex justify-between">
                         <span>PATIENT DEMOGRAPHICS &amp; CLINICAL PROFILE</span>
                         <span class="font-sans tracking-normal">病人基本資料</span>
                     </div>
-                    <div id="soap-patient-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 text-xs divide-y sm:divide-y-0"></div>
+                    <table id="soap-patient-table" class="w-full border-collapse table-fixed text-xs bg-white">
+                        <tbody id="soap-patient-grid"></tbody>
+                    </table>
                 </div>
 
-                <!-- 瑞士制 S / O / A / P 區塊（左側黑底粗體索引塊 ＋ 右側直角編輯區） -->
-                <div class="border border-slate-900 rounded-none divide-y divide-slate-900">
+                <!-- 瑞士制 S / O / A / P 區塊（字母與右側標題列精準水平對齊，單層統一框線） -->
+                <div class="swiss-outer-box border border-slate-900 rounded-none">
                     <!-- S -->
-                    <div class="flex flex-col sm:flex-row print:flex-row">
-                        <div class="bg-slate-900 text-white sm:w-12 print:w-12 px-3 py-1.5 sm:py-3 print:py-3 flex sm:flex-col print:flex-col items-center sm:justify-start print:justify-start justify-between shrink-0">
-                            <span class="text-xl font-black font-mono leading-none">S</span>
-                            <span class="text-[9px] font-mono tracking-widest uppercase sm:mt-1 print:mt-1 text-slate-300">Subj</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="px-3 py-1 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
+                    <div>
+                        <div class="flex items-stretch bg-slate-100 swiss-sub-sep border-b border-slate-300">
+                            <div class="bg-slate-900 text-white w-12 shrink-0 flex items-center justify-center py-1.5 font-mono font-black text-base leading-none">S</div>
+                            <div class="flex-1 min-w-0 px-3 py-1.5 flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold tracking-wide text-slate-900">主觀資料｜病人主訴、服藥順從性、藥品儲存、過敏史、社會史與保健品詢問</span>
-                                <span class="print-hide text-[10px] font-mono text-slate-500">EDITABLE</span>
+                                <span class="print-hide text-[10px] font-mono text-slate-500 shrink-0">EDITABLE</span>
                             </div>
-                            <div class="p-2.5">
+                        </div>
+                        <div class="flex items-stretch">
+                            <div class="hidden sm:flex print:flex w-12 bg-slate-900 text-slate-400 shrink-0 justify-center pt-2 text-[9px] font-mono tracking-widest uppercase">SUBJ</div>
+                            <div class="flex-1 min-w-0 p-2.5 bg-white">
                                 <textarea id="soap-s" rows="6" oninput="app.onSoapManualEdit('s')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed resize-y bg-white"></textarea>
                                 <div id="soap-s-print" class="hidden print:block text-xs leading-relaxed whitespace-pre-line break-words"></div>
                             </div>
@@ -1269,17 +1308,17 @@
                     </div>
 
                     <!-- O -->
-                    <div class="flex flex-col sm:flex-row print:flex-row">
-                        <div class="bg-slate-900 text-white sm:w-12 print:w-12 px-3 py-1.5 sm:py-3 print:py-3 flex sm:flex-col print:flex-col items-center sm:justify-start print:justify-start justify-between shrink-0">
-                            <span class="text-xl font-black font-mono leading-none">O</span>
-                            <span class="text-[9px] font-mono tracking-widest uppercase sm:mt-1 print:mt-1 text-slate-300">Obj</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="px-3 py-1 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
+                    <div class="swiss-row-sep border-t border-slate-900">
+                        <div class="flex items-stretch bg-slate-100 swiss-sub-sep border-b border-slate-300">
+                            <div class="bg-slate-900 text-white w-12 shrink-0 flex items-center justify-center py-1.5 font-mono font-black text-base leading-none">O</div>
+                            <div class="flex-1 min-w-0 px-3 py-1.5 flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold tracking-wide text-slate-900">客觀資料｜評估用藥明細</span>
-                                <span class="print-hide text-[10px] font-mono text-slate-500">AUTO-FILLED</span>
+                                <span class="print-hide text-[10px] font-mono text-slate-500 shrink-0">AUTO-FILLED</span>
                             </div>
-                            <div class="p-2.5">
+                        </div>
+                        <div class="flex items-stretch">
+                            <div class="hidden sm:flex print:flex w-12 bg-slate-900 text-slate-400 shrink-0 justify-center pt-2 text-[9px] font-mono tracking-widest uppercase">OBJ</div>
+                            <div class="flex-1 min-w-0 p-2.5 bg-white">
                                 <textarea id="soap-o" rows="6" oninput="app.onSoapManualEdit('o')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed font-mono resize-y bg-white"></textarea>
                                 <div id="soap-o-print" class="hidden print:block text-xs leading-relaxed whitespace-pre-line break-words"></div>
                             </div>
@@ -1287,17 +1326,17 @@
                     </div>
 
                     <!-- A -->
-                    <div class="flex flex-col sm:flex-row print:flex-row">
-                        <div class="bg-slate-900 text-white sm:w-12 print:w-12 px-3 py-1.5 sm:py-3 print:py-3 flex sm:flex-col print:flex-col items-center sm:justify-start print:justify-start justify-between shrink-0">
-                            <span class="text-xl font-black font-mono leading-none">A</span>
-                            <span class="text-[9px] font-mono tracking-widest uppercase sm:mt-1 print:mt-1 text-slate-300">Assmt</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="px-3 py-1 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
+                    <div class="swiss-row-sep border-t border-slate-900">
+                        <div class="flex items-stretch bg-slate-100 swiss-sub-sep border-b border-slate-300">
+                            <div class="bg-slate-900 text-white w-12 shrink-0 flex items-center justify-center py-1.5 font-mono font-black text-base leading-none">A</div>
+                            <div class="flex-1 min-w-0 px-3 py-1.5 flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold tracking-wide text-slate-900">藥師評估｜出血／栓塞風險與藥物相關問題</span>
-                                <span class="print-hide text-[10px] font-mono text-slate-500">AUTO-ANALYZED</span>
+                                <span class="print-hide text-[10px] font-mono text-slate-500 shrink-0">AUTO-ANALYZED</span>
                             </div>
-                            <div class="p-2.5">
+                        </div>
+                        <div class="flex items-stretch">
+                            <div class="hidden sm:flex print:flex w-12 bg-slate-900 text-slate-400 shrink-0 justify-center pt-2 text-[9px] font-mono tracking-widest uppercase">ASSMT</div>
+                            <div class="flex-1 min-w-0 p-2.5 bg-white">
                                 <textarea id="soap-a" rows="4" oninput="app.onSoapManualEdit('a')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed resize-y bg-white"></textarea>
                                 <div id="soap-a-print" class="hidden print:block text-xs leading-relaxed whitespace-pre-line break-words"></div>
                             </div>
@@ -1305,17 +1344,17 @@
                     </div>
 
                     <!-- P -->
-                    <div class="flex flex-col sm:flex-row print:flex-row">
-                        <div class="bg-slate-900 text-white sm:w-12 print:w-12 px-3 py-1.5 sm:py-3 print:py-3 flex sm:flex-col print:flex-col items-center sm:justify-start print:justify-start justify-between shrink-0">
-                            <span class="text-xl font-black font-mono leading-none">P</span>
-                            <span class="text-[9px] font-mono tracking-widest uppercase sm:mt-1 print:mt-1 text-slate-300">Plan</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="px-3 py-1 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
+                    <div class="swiss-row-sep border-t border-slate-900">
+                        <div class="flex items-stretch bg-slate-100 swiss-sub-sep border-b border-slate-300">
+                            <div class="bg-slate-900 text-white w-12 shrink-0 flex items-center justify-center py-1.5 font-mono font-black text-base leading-none">P</div>
+                            <div class="flex-1 min-w-0 px-3 py-1.5 flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold tracking-wide text-slate-900">照護計畫｜術前停藥建議與病人衛教追蹤</span>
-                                <span class="print-hide text-[10px] font-mono text-slate-500">AUTO-PLANNED</span>
+                                <span class="print-hide text-[10px] font-mono text-slate-500 shrink-0">AUTO-PLANNED</span>
                             </div>
-                            <div class="p-2.5">
+                        </div>
+                        <div class="flex items-stretch">
+                            <div class="hidden sm:flex print:flex w-12 bg-slate-900 text-slate-400 shrink-0 justify-center pt-2 text-[9px] font-mono tracking-widest uppercase">PLAN</div>
+                            <div class="flex-1 min-w-0 p-2.5 bg-white">
                                 <textarea id="soap-p" rows="6" oninput="app.onSoapManualEdit('p')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed resize-y bg-white"></textarea>
                                 <div id="soap-p-print" class="hidden print:block text-xs leading-relaxed whitespace-pre-line break-words"></div>
                             </div>
@@ -3970,28 +4009,38 @@
                     const soapMetaEl = document.getElementById('soap-meta-line');
                     if (soapMetaEl) soapMetaEl.textContent = `出血風險分級：${riskLabel}`;
 
-                    // 瑞士制直角格線基本資料（10 欄位完整呈現）
-                    const cell = (label, val, spanClass = '') => `
-                        <div class="px-2.5 py-1.5 border-b border-r border-slate-300 flex items-baseline gap-1.5 min-w-0 ${spanClass}">
-                            <span class="text-[11px] font-bold text-slate-500 shrink-0">${label}</span>
-                            ${val
-                                ? `<strong class="text-xs text-slate-900 break-words">${utils.esc(val)}</strong>`
-                                : `<span class="flex-1 border-b border-dotted border-slate-400 min-w-[32px]"></span>`}
-                        </div>`;
+                    // 瑞士制直角單線表格（外框 1px slate-900、內框線嚴格不重疊外框，消除列印粗細不均）
+                    const tdCell = (label, val, extraBorder = '', colspan = 1) => `
+                        <td colspan="${colspan}" class="px-2.5 py-1.5 align-middle ${extraBorder}">
+                            <div class="flex items-baseline gap-1.5 min-w-0">
+                                <span class="text-[11px] font-bold text-slate-500 shrink-0">${label}</span>
+                                ${val
+                                    ? `<strong class="text-xs text-slate-900 break-words">${utils.esc(val)}</strong>`
+                                    : `<span class="flex-1 border-b border-dotted border-slate-400 min-w-[28px]"></span>`}
+                            </div>
+                        </td>`;
                     const dobDisplay = pt.dob ? `${pt.dob}${pt.ageStr ? ` (${pt.ageStr})` : ''}` : '';
                     const soapGrid = document.getElementById('soap-patient-grid');
                     if (soapGrid) {
-                        soapGrid.innerHTML =
-                            cell('姓名', pt.name) +
-                            cell('性別', pt.gender) +
-                            cell('出生日期', dobDisplay) +
-                            cell('身分證字號', pt.nid) +
-                            cell('病歷號', pt.mrn) +
-                            cell('主治醫師', pt.doctor) +
-                            cell('手術日期', opDateDisplay) +
-                            cell('最近一次 ClCr', pt.clcr) +
-                            cell('手術／處置', pt.procedure) +
-                            cell('診斷', pt.diagnosis, 'sm:col-span-2 lg:col-span-3 print:col-span-3');
+                        soapGrid.innerHTML = `
+                            <tr class="border-b border-slate-300">
+                                ${tdCell('姓名', pt.name, 'border-r border-slate-300')}
+                                ${tdCell('性別', pt.gender, 'border-r border-slate-300')}
+                                ${tdCell('出生日期', dobDisplay)}
+                            </tr>
+                            <tr class="border-b border-slate-300">
+                                ${tdCell('身分證字號', pt.nid, 'border-r border-slate-300')}
+                                ${tdCell('病歷號', pt.mrn, 'border-r border-slate-300')}
+                                ${tdCell('主治醫師', pt.doctor)}
+                            </tr>
+                            <tr class="border-b border-slate-300">
+                                ${tdCell('手術日期', opDateDisplay, 'border-r border-slate-300')}
+                                ${tdCell('最近一次 ClCr', pt.clcr, 'border-r border-slate-300')}
+                                ${tdCell('手術／處置', pt.procedure)}
+                            </tr>
+                            <tr>
+                                ${tdCell('診斷', pt.diagnosis, '', 3)}
+                            </tr>`;
                     }
 
                     // 讀取臨床諮詢快速勾選項目
