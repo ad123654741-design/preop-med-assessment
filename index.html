@@ -224,6 +224,19 @@
             tr, .print-card { page-break-inside: avoid; break-inside: avoid; }
             thead { display: table-header-group; }
             .swiss-input { border-radius: 0 !important; }
+            body.print-mode-both #print-soap-sheet,
+            body.print-mode-both #print-handout-sheet {
+                display: block !important;
+            }
+            body.print-mode-both #print-handout-sheet {
+                page-break-before: always;
+                break-before: page;
+                margin-top: 0 !important;
+            }
+            body.print-mode-single #print-soap-sheet.hidden,
+            body.print-mode-single #print-handout-sheet.hidden {
+                display: none !important;
+            }
         }
     </style>
 </head>
@@ -1048,14 +1061,14 @@
 
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button onclick="app.closePrintView()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold">返回編輯</button>
-                        <button onclick="app.copySoapText()" id="btn-copy-soap" class="hidden px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1">
-                            <i class="ph ph-copy text-sm"></i> 複製 SOAP 文字
-                        </button>
                         <button onclick="app.exportToCSV()" id="btn-export-csv" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center gap-1">
                             <i class="ph ph-download-simple text-sm"></i> 匯出 CSV
                         </button>
-                        <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-clinical-600 hover:bg-clinical-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                            <i class="ph ph-printer text-sm"></i> 列印 / 另存 PDF
+                        <button onclick="app.printDocument('single')" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-1" title="僅列印或另存目前檢視的單張表單">
+                            <i class="ph ph-file-pdf text-sm"></i> 單獨列印此表單
+                        </button>
+                        <button onclick="app.printDocument('both')" class="px-3.5 py-1.5 rounded-xl bg-clinical-600 hover:bg-clinical-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm" title="預設將 SOAP 紀錄與病人建議單合併成一份 PDF 歸檔">
+                            <i class="ph ph-printer text-sm"></i> 列印 / 另存 PDF（雙表單合併）
                         </button>
                     </div>
                 </div>
@@ -1148,10 +1161,10 @@
                     </div>
                 </div>
 
-                <!-- SOAP 專屬：臨床快速勾選與重新自動帶入工具列 -->
+                <!-- SOAP 專屬：臨床諮詢快速勾選（結構化對齊排版，單擊即時連動 S/A） -->
                 <div id="soap-controls" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class="ph-fill ph-sparkle text-clinical-600"></i> 臨床詢問快勾項目（勾選即自動帶入 SOAP，下方各欄皆可編輯）</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class="ph-fill ph-sparkle text-clinical-600"></i> 臨床諮詢快速勾選 <span class="text-[11px] font-normal text-slate-500">（勾選自動連動 S 與 A，下方各欄皆可直接編輯）</span></span>
                         <div class="flex items-center gap-2">
                             <input type="text" id="soap-pharmacist" oninput="app.syncSoapMirrors()" class="field-control !w-36 px-2.5 py-1 text-xs" placeholder="評估藥師姓名（選填）">
                             <button onclick="app.regenerateSoap(true)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1 shrink-0">
@@ -1160,82 +1173,62 @@
                         </div>
                     </div>
 
-                    <!-- 第 1 排：服藥順從性、保健品、衛教 -->
-                    <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-700 font-medium">
-                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-adherent" checked onchange="app.onSoapCheckChange('adherent')" class="accent-slate-900"> 規則服藥／順從性良好</label>
-                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-no-otc" checked onchange="app.onSoapCheckChange('no-otc')" class="accent-slate-900"> 回覆未併用保健品／中草藥／成藥</label>
-                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-has-otc" onchange="app.onSoapCheckChange('has-otc')" class="accent-amber-600"> 有併用保健品／中草藥（需留意停用）</label>
-                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-educated" checked onchange="app.onSoapCheckChange('educated')" class="accent-clinical-600"> 已完成病人／家屬口頭衛教</label>
-                    </div>
-
-                    <!-- 第 2 排：過敏史 ＋ 社會史（抽菸、喝酒、檳榔） -->
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-slate-200/80 text-xs text-slate-700 font-medium">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-bold text-slate-800">過敏史：</span>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-nkda" checked onchange="app.onSoapCheckChange('nkda')" class="accent-slate-900"> 無已知過敏 (NKDA)</label>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-has-allergy" onchange="app.onSoapCheckChange('has-allergy')" class="accent-rose-600"> 有過敏史</label>
-                            <input type="text" id="soap-allergy-detail" oninput="app.onSoapCheckChange('allergy-text')" class="field-control !w-40 px-2 py-0.5 text-xs" placeholder="填寫過敏藥品／反應">
+                    <div class="space-y-2 text-xs text-slate-700">
+                        <!-- 列 1：服藥順從性 -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">服藥順從性</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="按時服藥" checked onchange="app.onSoapCheckChange('adherence')" class="accent-slate-900"> 按時服藥</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="偶爾未按時服藥" onchange="app.onSoapCheckChange('adherence')" class="accent-amber-600"> 偶爾未按時服藥</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="常未按時服藥" onchange="app.onSoapCheckChange('adherence')" class="accent-rose-600"> 常未按時服藥</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="自行調整藥物" onchange="app.onSoapCheckChange('adherence')" class="accent-rose-600"> 自行調整藥物</label>
+                            </div>
                         </div>
-                        <span class="hidden sm:inline text-slate-300">|</span>
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <span class="font-bold text-slate-800">社會史：</span>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-social-none" checked onchange="app.onSoapCheckChange('social-none')" class="accent-slate-900"> 無菸酒檳榔</label>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-smoke" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 抽菸</label>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-alcohol" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 喝酒</label>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-betel" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 檳榔</label>
+
+                        <!-- 列 2：藥品儲存方式 -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">藥品儲存方式</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-storage" value="置於原藥袋" checked onchange="app.onSoapCheckChange('storage')" class="accent-slate-900"> 置於原藥袋</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-storage" value="藥盒" onchange="app.onSoapCheckChange('storage')" class="accent-slate-900"> 藥盒</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-storage" value="未整理混和一袋" onchange="app.onSoapCheckChange('storage')" class="accent-amber-600"> 未整理混和一袋</label>
+                            </div>
+                        </div>
+
+                        <!-- 列 3：保健品／中草藥／成藥 -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">保健品／成藥</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-no-otc" checked onchange="app.onSoapCheckChange('no-otc')" class="accent-slate-900"> 回覆未併用保健品／中草藥／成藥</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-has-otc" onchange="app.onSoapCheckChange('has-otc')" class="accent-amber-600"> 有併用保健品／中草藥（需留意停用）</label>
+                            </div>
+                        </div>
+
+                        <!-- 列 4：過敏史 -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">過敏史</span>
+                            <div class="flex flex-wrap items-center gap-1.5 flex-1">
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-nkda" checked onchange="app.onSoapCheckChange('nkda')" class="accent-slate-900"> 無已知過敏 (NKDA)</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-has-allergy" onchange="app.onSoapCheckChange('has-allergy')" class="accent-rose-600"> 有過敏史</label>
+                                <input type="text" id="soap-allergy-detail" oninput="app.onSoapCheckChange('allergy-text')" class="field-control !w-48 px-2.5 py-1 text-xs" placeholder="填寫過敏藥品／反應">
+                            </div>
+                        </div>
+
+                        <!-- 列 5：社會史 -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">社會史</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-social-none" checked onchange="app.onSoapCheckChange('social-none')" class="accent-slate-900"> 無菸酒檳榔</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-smoke" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 抽菸</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-alcohol" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 喝酒</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-betel" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 檳榔</label>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ==================== 文件 1：病人術前用藥評估建議單（上方條列總表 ＋ 下方大圖外觀辨識區，一頁列印） ==================== -->
-            <div id="print-handout-sheet" class="bg-white sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-card p-5 sm:p-7 print:p-0 text-slate-900">
-                <div class="border-b-2 border-slate-900 pb-2.5 mb-3 flex justify-between items-end gap-4">
-                    <div>
-                        <h1 class="text-xl font-bold tracking-wide text-slate-900">病人術前用藥評估建議單</h1>
-                        <p class="text-xs text-slate-600 mt-0.5" id="print-meta-line"></p>
-                    </div>
-                    <div class="text-right text-xs text-slate-600 shrink-0">
-                        <div>評估日期：<span id="print-date" class="font-semibold text-slate-900"></span></div>
-                    </div>
-                </div>
-
-                <!-- 病人資訊欄 -->
-                <div id="print-patient-bar" class="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-x-3 gap-y-1.5 text-xs border border-slate-300 rounded-lg p-2.5 mb-3 bg-slate-50/50"></div>
-
-                <!-- 上方：精簡條列式停藥清單表（不塞小圖，維持清楚閱讀與緊湊行高） -->
-                <div class="w-full overflow-x-auto print:overflow-visible">
-                    <table class="w-full border-collapse border border-slate-400 text-xs">
-                        <thead id="print-table-head" class="bg-slate-100"></thead>
-                        <tbody id="print-table-body"></tbody>
-                    </table>
-                </div>
-
-                <!-- 下方：大圖外觀辨識卡片區（勾選「外觀圖片」時顯示，依張數自動最佳化格線，確保一頁 A4 印完） -->
-                <div id="print-photo-section" class="hidden mt-3.5">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-1 mb-2">
-                        <h2 class="text-xs font-bold text-slate-900 tracking-wide">【藥品外觀辨識圖卡】<span class="font-normal text-slate-600 ml-1">編號對應上方清單，請核對實際藥品外觀</span></h2>
-                    </div>
-                    <div id="print-photo-grid" class="grid gap-2.5"></div>
-                </div>
-
-                <!-- 臨床注意事項（預設不勾選，可依需要勾選附加） -->
-                <div id="print-alert-box" class="hidden mt-3.5 border border-slate-300 rounded-lg p-2.5 bg-slate-50/40 text-[10.5px] leading-relaxed text-slate-700 space-y-1">
-                    <div class="font-bold text-slate-900 mb-0.5">【臨床評估注意事項】</div>
-                    <p>1. 本停藥建議僅供參考，實際執行前請綜合評估病人適應症、手術出血風險、停藥栓塞風險、腎功能及服藥順從性，並確認病人有無使用保健食品、中草藥或成藥，務必與原處方醫師及執刀醫師討論後採個別化調整。</p>
-                    <p>2. 下列高栓塞風險情況，建議停藥前先照會原處方醫師：心肌梗塞後 12 個月內、冠狀動脈支架置入後 6 個月內、腦中風後 3 個月內、深部靜脈栓塞後 1 個月內、頭頸部動脈支架。若屬極低出血風險處置，Aspirin 與 DOAC 可考慮不停藥；INR 穩定者 Warfarin 建議續用。</p>
-                    <p>3. ACEI / ARB 若用於心衰竭或難治型高血壓，請依臨床狀況決定是否停用；Sacubitril/Valsartan 術前效益與風險資料仍有限，建議審慎評估；心衰竭病人使用利尿劑則依體液狀態判斷。</p>
-                </div>
-
-                <div class="mt-5 pt-3 border-t border-slate-300 flex justify-between items-end text-xs text-slate-700">
-                    <div>
-                        <p>評估藥師簽章：__________________________</p>
-                    </div>
-                    <p class="text-[10.5px] text-slate-500">提醒：切勿自行停用未列於表內之常規藥物；如有疑問請洽藥局或主治醫師。</p>
-                </div>
-            </div>
-
-            <!-- ==================== 文件 2：術前藥事照護紀錄 (SOAP) — 瑞士國際主義無圓角設計 ==================== -->
+            <!-- ==================== 文件 1：術前藥事照護紀錄 (SOAP) — 瑞士國際主義無圓角設計 ==================== -->
             <div id="print-soap-sheet" class="hidden bg-white border-2 border-slate-900 rounded-none p-6 sm:p-8 print:p-0 print:border-0 text-slate-900 space-y-4">
                 <!-- 瑞士制頂部標頭：4px 粗黑線上緣 ＋ 嚴格雙欄結構 -->
                 <div class="border-t-4 border-b-2 border-slate-900 py-3 flex flex-col sm:flex-row print:flex-row justify-between items-start sm:items-end print:items-end gap-2">
@@ -1268,11 +1261,11 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="px-3 py-1 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
-                                <span class="text-[11px] font-bold tracking-wide text-slate-900">主觀資料｜病人主訴、服藥順從性、過敏史、社會史與保健品詢問</span>
+                                <span class="text-[11px] font-bold tracking-wide text-slate-900">主觀資料｜病人主訴、服藥順從性、藥品儲存、過敏史、社會史與保健品詢問</span>
                                 <span class="print-hide text-[10px] font-mono text-slate-500">EDITABLE</span>
                             </div>
                             <div class="p-2.5">
-                                <textarea id="soap-s" rows="5" oninput="app.onSoapManualEdit('s')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed resize-y bg-white"></textarea>
+                                <textarea id="soap-s" rows="6" oninput="app.onSoapManualEdit('s')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed resize-y bg-white"></textarea>
                                 <div id="soap-s-print" class="hidden print:block text-xs leading-relaxed whitespace-pre-line break-words"></div>
                             </div>
                         </div>
@@ -1304,11 +1297,11 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="px-3 py-1 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
-                                <span class="text-[11px] font-bold tracking-wide text-slate-900">藥師專業評估｜出血／栓塞風險與藥物相關問題</span>
+                                <span class="text-[11px] font-bold tracking-wide text-slate-900">藥師評估｜出血／栓塞風險與藥物相關問題</span>
                                 <span class="print-hide text-[10px] font-mono text-slate-500">AUTO-ANALYZED</span>
                             </div>
                             <div class="p-2.5">
-                                <textarea id="soap-a" rows="5" oninput="app.onSoapManualEdit('a')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed resize-y bg-white"></textarea>
+                                <textarea id="soap-a" rows="4" oninput="app.onSoapManualEdit('a')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed resize-y bg-white"></textarea>
                                 <div id="soap-a-print" class="hidden print:block text-xs leading-relaxed whitespace-pre-line break-words"></div>
                             </div>
                         </div>
@@ -1326,7 +1319,7 @@
                                 <span class="print-hide text-[10px] font-mono text-slate-500">AUTO-PLANNED</span>
                             </div>
                             <div class="p-2.5">
-                                <textarea id="soap-p" rows="7" oninput="app.onSoapManualEdit('p')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed resize-y bg-white"></textarea>
+                                <textarea id="soap-p" rows="6" oninput="app.onSoapManualEdit('p')" class="print-hide swiss-input w-full border border-slate-300 focus:border-slate-900 focus:outline-none rounded-none p-2 text-xs leading-relaxed resize-y bg-white"></textarea>
                                 <div id="soap-p-print" class="hidden print:block text-xs leading-relaxed whitespace-pre-line break-words"></div>
                             </div>
                         </div>
@@ -1340,6 +1333,53 @@
                         <div>簽章：<span class="inline-block w-36 border-b border-slate-900"></span></div>
                     </div>
                     <p class="text-[10px] font-mono uppercase tracking-wider text-slate-500">PRE-OP MED ASSESSMENT｜製作者：其仁藥師</p>
+                </div>
+            </div>
+
+            <!-- ==================== 文件 2：病人術前用藥評估建議單（乾淨無圓角外框，上方條列總表 ＋ 下方大圖外觀辨識區） ==================== -->
+            <div id="print-handout-sheet" class="bg-white rounded-none border border-slate-300 print:border-0 p-5 sm:p-7 print:p-0 text-slate-900">
+                <div class="border-b-2 border-slate-900 pb-2.5 mb-3 flex justify-between items-end gap-4">
+                    <div>
+                        <h1 class="text-xl font-bold tracking-wide text-slate-900">病人術前用藥評估建議單</h1>
+                        <p class="text-xs text-slate-600 mt-0.5" id="print-meta-line"></p>
+                    </div>
+                    <div class="text-right text-xs text-slate-600 shrink-0">
+                        <div>評估日期：<span id="print-date" class="font-semibold text-slate-900"></span></div>
+                    </div>
+                </div>
+
+                <!-- 病人資訊欄（乾淨無圓角細線區隔，視覺不干擾） -->
+                <div id="print-patient-bar" class="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-x-3 gap-y-1.5 text-xs border-y border-slate-400 py-2 px-1 mb-3 bg-transparent"></div>
+
+                <!-- 上方：精簡條列式停藥清單表（不塞小圖，維持清楚閱讀與緊湊行高） -->
+                <div class="w-full overflow-x-auto print:overflow-visible">
+                    <table class="w-full border-collapse border border-slate-400 text-xs">
+                        <thead id="print-table-head" class="bg-slate-100"></thead>
+                        <tbody id="print-table-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- 下方：大圖外觀辨識卡片區（勾選「外觀圖片」時顯示，依張數自動最佳化格線，確保一頁 A4 印完） -->
+                <div id="print-photo-section" class="hidden mt-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1 mb-2">
+                        <h2 class="text-xs font-bold text-slate-900 tracking-wide">【藥品外觀辨識圖卡】<span class="font-normal text-slate-600 ml-1">編號對應上方清單，請核對實際藥品外觀</span></h2>
+                    </div>
+                    <div id="print-photo-grid" class="grid gap-2.5"></div>
+                </div>
+
+                <!-- 臨床注意事項（預設不勾選，可依需要勾選附加） -->
+                <div id="print-alert-box" class="hidden mt-3.5 border border-slate-400 rounded-none p-2.5 bg-slate-50/40 text-[10.5px] leading-relaxed text-slate-700 space-y-1">
+                    <div class="font-bold text-slate-900 mb-0.5">【臨床評估注意事項】</div>
+                    <p>1. 本停藥建議僅供參考，實際執行前請綜合評估病人適應症、手術出血風險、停藥栓塞風險、腎功能及服藥順從性，並確認病人有無使用保健食品、中草藥或成藥，務必與原處方醫師及執刀醫師討論後採個別化調整。</p>
+                    <p>2. 下列高栓塞風險情況，建議停藥前先照會原處方醫師：心肌梗塞後 12 個月內、冠狀動脈支架置入後 6 個月內、腦中風後 3 個月內、深部靜脈栓塞後 1 個月內、頭頸部動脈支架。若屬極低出血風險處置，Aspirin 與 DOAC 可考慮不停藥；INR 穩定者 Warfarin 建議續用。</p>
+                    <p>3. ACEI / ARB 若用於心衰竭或難治型高血壓，請依臨床狀況決定是否停用；Sacubitril/Valsartan 術前效益與風險資料仍有限，建議審慎評估；心衰竭病人使用利尿劑則依體液狀態判斷。</p>
+                </div>
+
+                <div class="mt-5 pt-3 border-t border-slate-400 flex justify-between items-end text-xs text-slate-700">
+                    <div>
+                        <p>評估藥師簽章：__________________________</p>
+                    </div>
+                    <p class="text-[10.5px] text-slate-500">提醒：切勿自行停用未列於表內之常規藥物；如有疑問請洽藥局或主治醫師。</p>
                 </div>
             </div>
         </div>
@@ -3737,8 +3777,6 @@
                     document.getElementById('print-soap-sheet')?.classList.toggle('hidden', !isSoap);
                     document.getElementById('handout-controls')?.classList.toggle('hidden', isSoap);
                     document.getElementById('soap-controls')?.classList.toggle('hidden', !isSoap);
-                    document.getElementById('btn-copy-soap')?.classList.toggle('hidden', !isSoap);
-                    document.getElementById('btn-copy-soap')?.classList.toggle('flex', isSoap);
                     document.getElementById('btn-export-csv')?.classList.toggle('hidden', isSoap);
                     document.getElementById('btn-export-csv')?.classList.toggle('flex', !isSoap);
 
@@ -3751,6 +3789,47 @@
 
                     if (isSoap) api.regenerateSoap(false);
                     else api.updatePrintView();
+                },
+
+                // 產生列印／另存 PDF 專用檔名（瀏覽器另存 PDF 會直接帶入 document.title）
+                buildPrintFilename: (mode) => {
+                    const pt = api.getPatientInfo();
+                    const today = new Date();
+                    const rocDate = `${today.getFullYear() - 1911}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+                    const parts = [`術前評估-${rocDate}`];
+                    if (pt.name) parts.push(pt.name);
+                    if (pt.nid) parts.push(pt.nid);
+                    if (mode === 'single') {
+                        const docTitle = state.exportDoc === 'soap' ? '術前藥事照護紀錄(SOAP)' : '病人術前用藥評估建議單';
+                        parts.push(docTitle);
+                    }
+                    return parts.join(' ');
+                },
+
+                // 雙表單合併列印（預設）或單獨列印目前表單
+                printDocument: (mode = 'both') => {
+                    api.regenerateSoap(false);
+                    api.updatePrintView();
+                    api.syncSoapMirrors();
+
+                    const originalTitle = document.title;
+                    const newTitle = api.buildPrintFilename(mode);
+                    document.title = newTitle;
+
+                    document.body.classList.remove('print-mode-both', 'print-mode-single');
+                    document.body.classList.add(mode === 'both' ? 'print-mode-both' : 'print-mode-single');
+
+                    const cleanup = () => {
+                        document.title = originalTitle;
+                        document.body.classList.remove('print-mode-both', 'print-mode-single');
+                        window.removeEventListener('afterprint', cleanup);
+                    };
+                    window.addEventListener('afterprint', cleanup);
+                    window.print();
+                    // 某些瀏覽器若未觸發 afterprint，於背景復原
+                    setTimeout(() => {
+                        if (document.title === newTitle) cleanup();
+                    }, 2000);
                 },
 
                 onDoctorSelectChange: (val) => {
@@ -3918,8 +3997,9 @@
                             cell('診斷', pt.diagnosis, 'sm:col-span-2 lg:col-span-3 print:col-span-3');
                     }
 
-                    // 讀取快勾項目
-                    const isAdherent = document.getElementById('chk-adherent')?.checked;
+                    // 讀取臨床諮詢快速勾選項目
+                    const adherenceVal = document.querySelector('input[name="soap-adherence"]:checked')?.value || '按時服藥';
+                    const storageVal = document.querySelector('input[name="soap-storage"]:checked')?.value || '置於原藥袋';
                     const isNoOtc = document.getElementById('chk-no-otc')?.checked;
                     const isHasOtc = document.getElementById('chk-has-otc')?.checked;
                     const isNkda = document.getElementById('chk-nkda')?.checked;
@@ -3930,7 +4010,6 @@
                     if (document.getElementById('chk-smoke')?.checked) habits.push('抽菸');
                     if (document.getElementById('chk-alcohol')?.checked) habits.push('喝酒');
                     if (document.getElementById('chk-betel')?.checked) habits.push('嚼食檳榔');
-                    const isEducated = document.getElementById('chk-educated')?.checked;
 
                     // 分析用藥清單
                     const analyzed = medList.map(m => ({ m, info: clinical.analyzeMed(m) }));
@@ -3942,10 +4021,24 @@
                     // 自動組裝 S（主觀資料）
                     if (!state.soapDirty.s) {
                         const sLines = [];
-                        const procTxt = pt.procedure ? `「${pt.procedure}」` : '預計之侵入性手術／處置';
+                        const procTxt = pt.procedure ? `「${pt.procedure}」` : '手術／處置';
                         const dateTxt = opDateDisplay ? `於 ${opDateDisplay} ` : '';
                         sLines.push(`病人預計${dateTxt}接受${procTxt}（評估屬${riskLabel}），由藥師進行術前用藥整合與停藥評估。`);
-                        sLines.push(`・服藥順從性：${isAdherent ? '病人／家屬表示平時規則服藥，服藥順從性良好。' : '待進一步確認平時服藥順從性與最近一次服藥時間。'}`);
+
+                        const adhereSMap = {
+                            '按時服藥': '病人／家屬表示平時按時服藥，服藥順從性良好。',
+                            '偶爾未按時服藥': '病人／家屬表示偶爾未按時服藥，已提醒術前務必留意停藥與服藥時間。',
+                            '常未按時服藥': '病人／家屬表示平時常未按時服藥，服藥順從性欠佳，已特別提醒確實依指示執行術前停藥。',
+                            '自行調整藥物': '病人／家屬表示平時有自行調整藥物劑量或頻次情形，已提醒切勿自行更動術前停藥與用藥安排。'
+                        };
+                        sLines.push(`・服藥順從性：${adhereSMap[adherenceVal] || adherenceVal}`);
+
+                        const storageSMap = {
+                            '置於原藥袋': '平時藥品置於原藥袋保存。',
+                            '藥盒': '平時藥品分裝於藥盒使用，已提醒核對藥盒內需停用藥品外觀。',
+                            '未整理混和一袋': '藥品未整理混合置於一袋，已提醒依「病人術前用藥評估建議單」藥品外觀圖卡逐一辨識需停用之品項。'
+                        };
+                        sLines.push(`・藥品儲存方式：${storageSMap[storageVal] || storageVal}`);
 
                         if (isHasAllergy || allergyDetail) {
                             sLines.push(`・過敏史：有藥物／食物過敏史（${allergyDetail || '待補述過敏原與反應'}）。`);
@@ -3991,12 +4084,21 @@
                         if (oTa) oTa.value = oLines.join('\n');
                     }
 
-                    // 自動組裝 A（專業評估：與 S 連動之精簡臨床段落）
+                    // 自動組裝 A（藥師評估：與 S 連動，未填手術名稱時文句亦保持自然通順）
                     if (!state.soapDirty.a) {
-                        const procLabel = pt.procedure || '預計之手術／處置';
                         const riskSentence = state.surgicalRisk === 'high' ? '屬高出血風險手術' : '屬中低出血風險手術';
+                        const procClause = pt.procedure
+                            ? `病人預計接受 ${pt.procedure}（${riskSentence}）`
+                            : `病人預計接受手術／處置（${riskSentence}）`;
 
-                        const adhereTxt = isAdherent ? '服藥順從性佳' : '平時服藥順從性待進一步確認';
+                        const adhereAMap = {
+                            '按時服藥': '服藥順從性佳',
+                            '偶爾未按時服藥': '偶爾未按時服藥',
+                            '常未按時服藥': '服藥順從性欠佳',
+                            '自行調整藥物': '平時有自行調整藥物情形'
+                        };
+                        const adhereTxt = adhereAMap[adherenceVal] || '服藥順從性佳';
+
                         let otcTxt = '';
                         if (isHasOtc) {
                             otcTxt = '，惟自述有併用保健品／中草藥／成藥（需一併納入術前停藥考量）';
@@ -4022,6 +4124,9 @@
                         }
 
                         const extraNotes = [];
+                        if (storageVal === '未整理混和一袋') {
+                            extraNotes.push('因平時藥品混置一袋，具辨識錯誤風險，建議配合外觀圖卡協助核對');
+                        }
                         if (isHasAllergy || allergyDetail) {
                             extraNotes.push(`另須留意過敏史（${allergyDetail || '詳見 S 欄'}）`);
                         }
@@ -4030,12 +4135,12 @@
                         }
                         const extraStr = extraNotes.length > 0 ? `${extraNotes.join('；')}。` : '';
 
-                        const aText = `病人預計接受 ${procLabel}（${riskSentence}），經評估${adhereTxt}${otcTxt}，${riskSourceTxt}${extraStr}`;
+                        const aText = `${procClause}，經評估${adhereTxt}${otcTxt}，${riskSourceTxt}${extraStr}`;
                         const aTa = document.getElementById('soap-a');
                         if (aTa) aTa.value = aText;
                     }
 
-                    // 自動組裝 P（照護計畫：不呈現復藥建議、移除跨團隊溝通段落、精簡病人衛教文字）
+                    // 自動組裝 P（照護計畫：預設已完成口頭衛教、不呈現復藥建議）
                     if (!state.soapDirty.p) {
                         const pLines = [];
                         pLines.push('1. 術前停藥建議（僅供參考，須與原處方及執刀醫師確認）：');
@@ -4050,7 +4155,7 @@
                             });
                         }
 
-                        pLines.push(`2. 病人衛教與後續追蹤：${isEducated ? '已向病人／家屬清楚說明停藥日期與注意事項，並提供書面「病人術前用藥評估建議單」。' : '擬向病人／家屬清楚說明停藥日期與注意事項，並提供書面「病人術前用藥評估建議單」。'}`);
+                        pLines.push('2. 病人衛教與後續追蹤：已向病人／家屬清楚說明停藥日期與注意事項，並提供書面「病人術前用藥評估建議單」。');
 
                         const pTa = document.getElementById('soap-p');
                         if (pTa) pTa.value = pLines.join('\n');
