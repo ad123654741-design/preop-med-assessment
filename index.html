@@ -731,20 +731,20 @@
                 </div>
             </section>
 
-            <!-- 右側欄：停藥時程總覽 ＋ 臨床評估重點（可收合） -->
+            <!-- 右側欄：臨床注意事項（預設）＋ 停藥時程總覽（可收合） -->
             <aside id="desktop-sidebar" class="hidden lg:flex w-[290px] xl:w-[320px] shrink-0 flex-col bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
                 <div class="p-2.5 border-b border-slate-200 bg-slate-50/70 shrink-0">
                     <div class="grid grid-cols-2 bg-slate-200/70 p-0.5 rounded-lg border border-slate-200">
-                        <button onclick="app.setDesktopSideTab('timeline')" data-dside="timeline" class="py-1.5 text-xs font-bold rounded-md bg-white text-clinical-700 shadow-sm transition-all">停藥時程總覽</button>
-                        <button onclick="app.setDesktopSideTab('alerts')" data-dside="alerts" class="py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition-all">臨床注意事項</button>
+                        <button onclick="app.setDesktopSideTab('alerts')" data-dside="alerts" class="py-1.5 text-xs font-bold rounded-md bg-white text-clinical-700 shadow-sm transition-all">臨床注意事項</button>
+                        <button onclick="app.setDesktopSideTab('timeline')" data-dside="timeline" class="py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition-all">停藥時程總覽</button>
                     </div>
                 </div>
 
-                <!-- 右側頁籤 1：停藥時程 -->
-                <div id="desktop-side-timeline" class="flex-1 min-h-0 overflow-y-auto desktop-scroll p-3 space-y-2.5"></div>
+                <!-- 右側頁籤 1（預設）：臨床注意事項 -->
+                <div id="desktop-side-alerts" class="flex-1 min-h-0 overflow-y-auto desktop-scroll p-3 space-y-3 text-xs leading-relaxed"></div>
 
-                <!-- 右側頁籤 2：臨床注意事項 -->
-                <div id="desktop-side-alerts" class="hidden flex-1 min-h-0 overflow-y-auto desktop-scroll p-3 space-y-3 text-xs leading-relaxed"></div>
+                <!-- 右側頁籤 2：停藥時程 -->
+                <div id="desktop-side-timeline" class="hidden flex-1 min-h-0 overflow-y-auto desktop-scroll p-3 space-y-2.5"></div>
             </aside>
         </main>
 
@@ -1470,7 +1470,7 @@
                 mobileTab: 'import',          // 'import' | 'list' | 'timeline' | 'export'
                 mobileImportSub: 'paste',     // 'paste' | 'lookup' | 'manual'
                 mobileTimelineSub: 'schedule',// 'schedule' | 'guide'
-                desktopSideTab: 'timeline',   // 'timeline' | 'alerts'
+                desktopSideTab: 'alerts',     // 'alerts' | 'timeline'
                 desktopSidebarOpen: true,
 
                 // 無捲軸分頁狀態（手機版）
@@ -4109,13 +4109,13 @@
 
                         let riskSourceTxt = '';
                         if (hasAntithromb && hasOtherStop) {
-                            riskSourceTxt = '目前術前出血風險主要來自處方抗血栓藥物，另合併需術前調整之代謝／血壓用藥（如 O 欄所示），建議依腎功能與手術出血風險進行停藥調整。';
+                            riskSourceTxt = '目前術前出血風險主要來自處方抗血栓藥物，另合併需術前調整之代謝／血壓用藥，建議依腎功能與手術出血風險進行停藥調整。';
                         } else if (hasAntithromb) {
-                            riskSourceTxt = '目前術前出血風險主要來自處方抗血栓藥物（如 O 欄所示），建議依腎功能與手術出血風險進行停藥調整。';
+                            riskSourceTxt = '目前術前出血風險主要來自處方抗血栓藥物，建議依腎功能與手術出血風險進行停藥調整。';
                         } else if (hasOtherStop) {
-                            riskSourceTxt = '目前無處方抗血栓藥物，惟合併需術前暫停或調整之用藥（如 O 欄所示），建議依腎功能與手術出血風險進行停藥調整。';
+                            riskSourceTxt = '目前無處方抗血栓藥物，惟合併需術前暫停或調整之用藥，建議依腎功能與手術出血風險進行停藥調整。';
                         } else {
-                            riskSourceTxt = '目前評估之處方用藥中無需提前停用之抗血栓或高風險藥物（如 O 欄所示），建議依臨床狀況與手術出血風險評估調整。';
+                            riskSourceTxt = '目前評估之處方用藥中無需提前停用之抗血栓或高風險藥物，建議依臨床狀況與手術出血風險評估調整。';
                         }
 
                         const extraNotes = [];
