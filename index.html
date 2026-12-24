@@ -293,6 +293,35 @@
                 display: none !important;
             }
         }
+
+        /* 手機版專屬匯出預覽最佳化（僅影響螢幕寬度 < 640px，完全不影響電腦版與列印排版） */
+        @media screen and (max-width: 639px) {
+            #print-soap-sheet,
+            #print-handout-sheet {
+                padding: 0.75rem !important;
+            }
+            #soap-patient-table,
+            #soap-patient-table tbody,
+            #soap-patient-table tr,
+            #soap-patient-table td {
+                display: block;
+                width: 100% !important;
+            }
+            #soap-patient-table tr {
+                border-bottom: none !important;
+            }
+            #soap-patient-table td {
+                border-right: none !important;
+                border-bottom: 1px solid #e2e8f0 !important;
+            }
+            #soap-patient-table tr:last-child td:last-child {
+                border-bottom: none !important;
+            }
+            #soap-allergy-detail,
+            #soap-pharmacist {
+                width: 100% !important;
+            }
+        }
     </style>
 </head>
 <body class="show-col-image show-col-chbrand show-col-generic show-col-pharmclass show-col-stopmed show-col-resume">
@@ -493,7 +522,7 @@
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <button onclick="app.loadDemoData('mobile')" class="px-2.5 py-1 text-[11px] font-semibold text-clinical-700 bg-clinical-50 border border-clinical-200 rounded-lg active:bg-clinical-100">帶入範例</button>
-                                <button onclick="document.getElementById('mobile-raw-text').value=''" class="px-2 py-1 text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded-lg active:bg-slate-200">清除</button>
+                                <button onclick="document.getElementById('mobile-raw-text').value=''" class="px-2 py-1 text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded-lg active:bg-slate-200" title="僅清除上方貼上文字框">清空貼上欄</button>
                             </div>
                         </div>
 
@@ -502,7 +531,12 @@
                         </div>
 
                         <div class="shrink-0 flex items-center justify-between gap-2 pt-0.5">
-                            <span class="text-[11px] text-slate-500 truncate">目前清單：<strong data-kpi="total" class="text-slate-800">0</strong> 筆（需停 <strong data-kpi="stop" class="text-rose-600">0</strong>）</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button onclick="app.setMobileTab('list')" class="text-[11px] text-slate-600 active:text-clinical-700 truncate text-left">清單：<strong data-kpi="total" class="text-slate-800">0</strong> 筆（需停 <strong data-kpi="stop" class="text-rose-600">0</strong>）</button>
+                                <button id="mobile-import-clear-btn" onclick="app.openModal('confirm-clear-modal')" class="hidden px-2 py-0.5 rounded-md border border-rose-200 bg-rose-50 active:bg-rose-100 text-rose-600 text-[10px] font-bold shrink-0 flex items-center gap-0.5" title="清空目前全部病人與藥品資料">
+                                    <i class="ph ph-trash text-xs"></i> 清空
+                                </button>
+                            </div>
                             <button onclick="app.parseAndAdd('mobile')" class="px-4 py-2.5 rounded-xl bg-clinical-600 active:bg-clinical-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0">
                                 <i class="ph ph-magic-wand text-sm"></i> 解析並比對
                             </button>
@@ -572,28 +606,39 @@
                 </div>
 
                 <!-- Mobile Tab 2：評估清單（無捲軸智慧分頁卡片） -->
-                <div id="m-tab-list" class="m-tab-panel hidden flex-1 min-h-0 flex-col p-3 gap-2 overflow-hidden">
-                    <!-- 精簡 KPI + 篩選列 -->
-                    <div class="bg-white rounded-xl border border-slate-200 p-2 shrink-0 flex items-center justify-between gap-2 shadow-card">
-                        <div class="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
-                            <button onclick="app.setStopFilter(false)" data-filter-btn="all" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-800 shadow-sm">全部 (<span data-kpi="total">0</span>)</button>
-                            <button onclick="app.setStopFilter(true)" data-filter-btn="stop" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-rose-600">需停 (<span data-kpi="actionable">0</span>)</button>
+                <div id="m-tab-list" class="m-tab-panel hidden flex-1 min-h-0 flex-col p-2.5 gap-2 overflow-hidden">
+                    <!-- 精簡雙行工具列：第 1 行篩選＋圖片/排序/比對/清空；第 2 行寬敞搜尋＋快速整理 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-2 shrink-0 flex flex-col gap-1.5 shadow-card">
+                        <div class="flex items-center justify-between gap-1.5 min-w-0">
+                            <div class="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
+                                <button onclick="app.setStopFilter(false)" data-filter-btn="all" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-800 shadow-sm">全部 (<span data-kpi="total">0</span>)</button>
+                                <button onclick="app.setStopFilter(true)" data-filter-btn="stop" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-rose-600">需停 (<span data-kpi="actionable">0</span>)</button>
+                            </div>
+
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="app.toggleImageMode()" data-imgmode-btn class="p-1.5 rounded-lg border border-indigo-200 bg-indigo-50 active:bg-indigo-100 text-indigo-700 shrink-0" title="切換圖片辨識模式">
+                                    <i class="ph ph-image text-sm"></i>
+                                </button>
+                                <button onclick="app.sortByPriority()" class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 active:bg-slate-100 text-slate-600 shrink-0" title="依停藥急迫度排序">
+                                    <i class="ph ph-sort-descending text-sm"></i>
+                                </button>
+                                <button onclick="app.matchAllPreop()" class="p-1.5 rounded-lg border border-clinical-200 bg-clinical-50 active:bg-clinical-100 text-clinical-700 shrink-0" title="重新比對雲端資料庫與藥品圖片">
+                                    <i class="ph ph-cloud-arrow-down text-sm"></i>
+                                </button>
+                                <button onclick="app.openModal('confirm-clear-modal')" class="px-2 py-1.5 rounded-lg border border-rose-200 bg-rose-50 active:bg-rose-100 text-rose-600 text-[11px] font-bold flex items-center gap-0.5 shrink-0" title="清空全部藥品與病人評估資料">
+                                    <i class="ph ph-trash text-sm"></i><span>清空</span>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="flex items-center gap-1 min-w-0">
-                            <div class="relative min-w-0 w-20 sm:w-32">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <div class="relative flex-1 min-w-0">
                                 <i class="ph ph-magnifying-glass absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input type="text" id="mobile-list-search" oninput="app.setListSearch(this.value)" class="field-control pl-6 pr-1.5 py-1 text-[11px]" placeholder="篩選…">
+                                <input type="text" id="mobile-list-search" oninput="app.setListSearch(this.value)" class="field-control pl-6 pr-6 py-1 text-[11px]" placeholder="搜尋品名、學名或分類…">
+                                <button onclick="app.setListSearch('')" id="mobile-list-search-clear" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 active:text-slate-700 p-0.5" title="清除搜尋字詞"><i class="ph ph-x-circle text-xs"></i></button>
                             </div>
-                            <button onclick="app.toggleImageMode()" data-imgmode-btn class="p-1.5 rounded-lg border border-indigo-200 bg-indigo-50 active:bg-indigo-100 text-indigo-700 shrink-0" title="切換圖片辨識模式">
-                                <i class="ph ph-image text-sm"></i>
-                            </button>
-                            <button onclick="app.sortByPriority()" class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 active:bg-slate-100 text-slate-600 shrink-0" title="依停藥急迫度排序">
-                                <i class="ph ph-sort-descending text-sm"></i>
-                            </button>
-                            <button onclick="app.matchAllPreop()" class="p-1.5 rounded-lg border border-clinical-200 bg-clinical-50 active:bg-clinical-100 text-clinical-700 shrink-0" title="重新比對雲端資料庫與藥品圖片">
-                                <i class="ph ph-cloud-arrow-down text-sm"></i>
-                            </button>
+                            <button onclick="app.keepOnlyStopMed()" class="px-2 py-1 rounded-lg border border-rose-200 bg-rose-50/70 active:bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0" title="移除無需停藥品項">僅留需停</button>
+                            <button onclick="app.deleteDuplicates()" class="px-2 py-1 rounded-lg border border-amber-200 bg-amber-50/70 active:bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0" title="移除重複品項">刪重複</button>
                         </div>
                     </div>
 
@@ -647,11 +692,11 @@
                             <div class="text-xs font-bold text-slate-800">複製衛教文字</div>
                             <div class="text-[11px] text-slate-500 leading-tight">白話版停藥清單與日期，方便 LINE 或衛教</div>
                         </button>
-                        <button onclick="app.exportToCSV()" class="bg-white active:bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left shadow-card flex flex-col gap-1.5">
-                            <div class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center"><i class="ph ph-download-simple text-lg"></i></div>
-                            <div class="text-xs font-bold text-slate-800">匯出 CSV 檔</div>
-                            <div class="text-[11px] text-slate-500 leading-tight">依匯出欄位設定產生 Excel 相容表格</div>
-                        </button>
+                        <a href="https://ad123654741-design.github.io/thrombosis-bleeding-calculator/" target="_blank" rel="noopener" class="bg-white active:bg-rose-50 border border-rose-200 rounded-2xl p-3 text-left shadow-card flex flex-col gap-1.5">
+                            <div class="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center"><i class="ph-fill ph-scales text-lg"></i></div>
+                            <div class="text-xs font-bold text-slate-800">出血/栓塞風險</div>
+                            <div class="text-[11px] text-slate-500 leading-tight">開啟出血與栓塞風險臨床評估計算機</div>
+                        </a>
                     </div>
 
                     <!-- 清單整理工具 -->
@@ -676,9 +721,9 @@
 
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <a href="https://mcp.fda.gov.tw/" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center gap-1"><i class="ph ph-arrow-square-out"></i> 仿單</a>
-                                <a href="./preop-summary.pdf" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-clinical-50 border border-clinical-200 text-clinical-800 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-file-pdf"></i> 停藥建議表</a>
-                                <a href="https://ad123654741-design.github.io/thrombosis-bleeding-calculator/" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-scales"></i> 出血/栓塞風險</a>
+                                <a href="https://mcp.fda.gov.tw/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center gap-1"><i class="ph ph-arrow-square-out"></i> 仿單查詢</a>
+                                <a href="./preop-summary.pdf" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-clinical-50 border border-clinical-200 text-clinical-800 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-file-pdf"></i> 停藥建議表</a>
+                                <button onclick="app.openModal('clinical-modal')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-warning"></i> 臨床提醒</button>
                             </div>
                         </div>
                     </div>
@@ -2365,6 +2410,9 @@
                             badge.classList.add('hidden');
                         }
                     }
+
+                    const mImportClear = document.getElementById('mobile-import-clear-btn');
+                    if (mImportClear) mImportClear.classList.toggle('hidden', medList.length === 0);
                 },
 
                 updateBatchBar: () => {
@@ -2595,7 +2643,10 @@
                             <div class="bg-white rounded-xl border border-slate-200 p-2 shadow-card flex flex-col gap-1 overflow-hidden min-h-0">
                                 <div class="flex items-center justify-between gap-1 shrink-0">
                                     <span class="text-[10px] font-mono font-bold text-slate-400">#${start + i + 1}</span>
-                                    <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold truncate ${badgeStyle}">${utils.esc(info.label)}</span>
+                                    <div class="flex items-center gap-1 min-w-0">
+                                        <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold truncate ${badgeStyle}">${utils.esc(info.label)}</span>
+                                        <button onclick="event.stopPropagation(); app.deleteRow('${med.id}')" class="p-0.5 rounded text-slate-400 active:text-rose-600 active:bg-rose-50 shrink-0" title="刪除此筆"><i class="ph ph-trash text-xs"></i></button>
+                                    </div>
                                 </div>
                                 <div onclick="${med.imageUrl ? `app.openImageModal('${med.id}')` : `app.editImageUrl('${med.id}')`}" class="flex-1 min-h-0 w-full rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden cursor-pointer">
                                     ${imgArea}
@@ -2629,7 +2680,7 @@
                                    </button>`;
 
                             return `
-                            <div onclick="app.openEditModal('${med.id}')" class="bg-white rounded-xl border border-slate-200 ${leftBar} px-2.5 py-2 shadow-card active:bg-slate-50 transition-colors flex items-center gap-2.5 cursor-pointer overflow-hidden">
+                            <div onclick="app.openEditModal('${med.id}')" class="bg-white rounded-xl border border-slate-200 ${leftBar} px-2.5 py-2 shadow-card active:bg-slate-50 transition-colors flex items-center gap-2 cursor-pointer overflow-hidden">
                                 ${thumbBox}
                                 <div class="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
                                     <div class="flex items-center justify-between gap-1.5 min-w-0">
@@ -2645,7 +2696,10 @@
                                     </div>
                                     <div class="flex items-center justify-between gap-1.5 min-w-0">
                                         <span class="text-[11px] truncate ${info.level === 'stop' ? 'text-rose-700 font-semibold' : info.level === 'sameday' ? 'text-amber-800 font-semibold' : 'text-slate-500'}">${utils.esc(summaryLine)}</span>
-                                        ${info.dateInfo ? `<span class="text-[10px] font-bold text-white bg-navy-900 px-1.5 py-0.5 rounded shrink-0">${utils.esc(info.dateInfo.stopStart)} 停</span>` : `<i class="ph ph-caret-right text-slate-300 text-xs shrink-0"></i>`}
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            ${info.dateInfo ? `<span class="text-[10px] font-bold text-white bg-navy-900 px-1.5 py-0.5 rounded">${utils.esc(info.dateInfo.stopStart)} 停</span>` : ''}
+                                            <button onclick="event.stopPropagation(); app.deleteRow('${med.id}')" class="p-1 -mr-1 rounded-md text-slate-400 active:text-rose-600 active:bg-rose-50" title="刪除此筆藥品"><i class="ph ph-trash text-xs"></i></button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>`;
@@ -2754,7 +2808,7 @@
                         }
                     }
 
-                    // 手機時間軸分頁（零捲軸）
+                    // 手機時間軸智慧分頁（依藥品筆數權重裝箱，避免多品項組別遭裁切且零外層捲軸）
                     const mStage = document.getElementById('mobile-timeline-stage');
                     const mPager = document.getElementById('mobile-timeline-pager');
                     if (mStage && mPager) {
@@ -2767,11 +2821,28 @@
                                 </div>`;
                             mPager.innerHTML = `<span class="text-slate-400">共 0 組</span><button onclick="app.setMobileTab('import')" class="text-clinical-700 font-bold">前往匯入</button>`;
                         } else {
-                            const pageSize = ui.calcMobilePageSize('timeline');
-                            const totalPages = Math.max(1, Math.ceil(groups.length / pageSize));
+                            const h = window.innerHeight || 740;
+                            const weightBudget = h < 700 ? 4.8 : (h < 820 ? 6.4 : 8.0);
+                            const pages = [];
+                            let curPage = [];
+                            let curWeight = 0;
+                            groups.forEach(g => {
+                                const w = 1.3 + g.items.length * 1.15;
+                                if (curPage.length > 0 && curWeight + w > weightBudget) {
+                                    pages.push(curPage);
+                                    curPage = [g];
+                                    curWeight = w;
+                                } else {
+                                    curPage.push(g);
+                                    curWeight += w;
+                                }
+                            });
+                            if (curPage.length > 0) pages.push(curPage);
+
+                            const totalPages = Math.max(1, pages.length);
                             if (state.mobileTimelinePage > totalPages) state.mobileTimelinePage = totalPages;
-                            const start = (state.mobileTimelinePage - 1) * pageSize;
-                            mStage.innerHTML = groups.slice(start, start + pageSize).map(renderGroupCard).join('');
+                            if (state.mobileTimelinePage < 1) state.mobileTimelinePage = 1;
+                            mStage.innerHTML = (pages[state.mobileTimelinePage - 1] || []).map(renderGroupCard).join('');
                             mPager.innerHTML = `
                                 <button onclick="app.changeMobilePage('timeline', -1)" ${state.mobileTimelinePage <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 font-bold ${state.mobileTimelinePage <= 1 ? 'text-slate-300' : 'text-slate-700'}">上一頁</button>
                                 <span class="font-bold text-slate-600">第 ${state.mobileTimelinePage} / ${totalPages} 頁</span>
@@ -2806,7 +2877,7 @@
                     if (dSide) dSide.innerHTML = allHtml;
                     if (modalBody) modalBody.innerHTML = allHtml;
 
-                    // 手機版單頁分頁（一次顯示 1 大卡，絕無捲軸）
+                    // 手機版單頁分頁（精實行距避免小螢幕裁切，並保留無捲軸外觀）
                     const mStage = document.getElementById('mobile-guide-stage');
                     const mPager = document.getElementById('mobile-guide-pager');
                     if (mStage && mPager) {
@@ -2814,7 +2885,22 @@
                         if (state.mobileGuidePage > total) state.mobileGuidePage = total;
                         if (state.mobileGuidePage < 1) state.mobileGuidePage = 1;
                         const g = CLINICAL_GUIDES[state.mobileGuidePage - 1];
-                        mStage.innerHTML = cardHtml(g);
+                        const tone = g.tone === 'amber' ? 'border-amber-200 bg-amber-50/70'
+                            : g.tone === 'rose' ? 'border-rose-200 bg-rose-50/60'
+                            : 'border-clinical-200 bg-clinical-50/60';
+                        const badgeTone = g.tone === 'amber' ? 'bg-amber-500 text-white'
+                            : g.tone === 'rose' ? 'bg-rose-600 text-white'
+                            : 'bg-clinical-600 text-white';
+                        mStage.innerHTML = `
+                            <div class="rounded-xl border ${tone} p-2.5 space-y-1.5 flex-1 min-h-0 overflow-y-auto no-scrollbar">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${badgeTone}">${g.badge}</span>
+                                    <h4 class="text-xs font-bold text-slate-800">${g.title}</h4>
+                                </div>
+                                <div class="space-y-1.5 text-[11px] text-slate-700 leading-[1.55]">
+                                    ${g.items.map(t => `<p>${t}</p>`).join('')}
+                                </div>
+                            </div>`;
                         mPager.innerHTML = `
                             <button onclick="app.changeMobilePage('guide', -1)" ${state.mobileGuidePage <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 font-bold ${state.mobileGuidePage <= 1 ? 'text-slate-300' : 'text-slate-700'}">上一則</button>
                             <span class="font-bold text-slate-600">指引 ${state.mobileGuidePage} / ${total}</span>
@@ -3566,6 +3652,7 @@
                     const m = document.getElementById('mobile-list-search');
                     if (d && d.value !== val) d.value = val;
                     if (m && m.value !== val) m.value = val;
+                    document.getElementById('mobile-list-search-clear')?.classList.toggle('hidden', !val);
                     ui.renderDesktopTable();
                     ui.renderMobileList();
                 },
@@ -3688,6 +3775,7 @@
                         const el = document.getElementById(id);
                         if (el) el.value = '';
                     });
+                    document.getElementById('mobile-list-search-clear')?.classList.add('hidden');
 
                     // 清空所有 10 項病人基本資料（保留評估藥師姓名方便同一藥師連續作業）
                     ['pt-name', 'pt-gender', 'pt-nid', 'pt-dob', 'pt-mrn', 'pt-doctor-select', 'pt-doctor-custom', 'pt-diagnosis', 'pt-procedure', 'pt-opdate', 'pt-clcr'].forEach(id => {
