@@ -2065,13 +2065,14 @@
                             return lines;
                         }, []);
 
-                        const isTabNhiDump = text.includes('\t') && /[a-zA-Z][a-zA-Z0-9]{9}/.test(text);
+                        const isTabNhiDump = text.includes('\t') && /(?:^|\t|\s)(?=[a-zA-Z0-9]{10}(?:\t|\s|$))(?=[a-zA-Z0-9]*\d)[a-zA-Z][a-zA-Z0-9]{9}(?:\t|\s|$)/.test(text);
 
                         cloudLines.forEach(line => {
                             const str = line.trim()
                                 .replace(/^處理中(?:\.\.\.)?\s*/, '')
                                 .replace(/^\d{2,3}[/\\-]?\d{2}[/\\-]?\d{2}\s*/, '');
                             if (!str || str.includes('藥品代碼') || str.includes('藥品名稱')) return;
+                            if (/^(藥局|門診|住診|急診|住院|療效不等)$/.test(str)) return;
 
                             let brandName = '', genericName = '', usage = '', nhiCode = '';
                             let isParsed = false;
@@ -2093,7 +2094,8 @@
                                 }
                             }
 
-                            if (isTabNhiDump && !isParsed && str.includes('\t')) return;
+                            // 雲端藥歷表格貼上時，僅保留成功解析出 10 碼健保藥品代碼的列，徹底過濾「藥局／門診／住診／診斷」等換行雜訊
+                            if (isTabNhiDump && !isParsed) return;
 
                             if (!isParsed) {
                                 const codeMatch = str.match(/\b([a-zA-Z][a-zA-Z0-9]{9})\b/);
