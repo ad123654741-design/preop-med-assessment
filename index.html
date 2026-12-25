@@ -88,6 +88,7 @@
         body:not(.show-col-pharmclass) .col-pharmclass,
         body:not(.show-col-usage) .col-usage,
         body:not(.show-col-appearance) .col-appearance,
+        body:not(.show-col-remdays) .col-remdays,
         body:not(.show-col-stopmed) .col-stopmed,
         body:not(.show-col-resume) .col-resume,
         body:not(.show-col-nhicode) .col-nhicode,
@@ -327,7 +328,7 @@
         }
     </style>
 </head>
-<body class="show-col-image show-col-chbrand show-col-generic show-col-pharmclass show-col-stopmed show-col-resume">
+<body class="show-col-image show-col-chbrand show-col-generic show-col-pharmclass show-col-remdays show-col-stopmed show-col-resume">
 
     <!-- ==================== 主應用外殼（嚴格 100dvh 滿版，零頁面捲軸） ==================== -->
     <div id="app-shell" class="h-[100dvh] w-full flex flex-col overflow-hidden bg-slate-100">
@@ -482,7 +483,7 @@
                     </div>
 
                     <div class="flex-1 min-w-0 relative">
-                        <textarea id="desktop-raw-text" rows="1" class="field-control px-3 py-1.5 text-xs resize-none leading-5 block whitespace-nowrap overflow-hidden" placeholder="直接貼上雲端藥歷表格、UD 處方，或每行一筆藥名／學名…"></textarea>
+                        <textarea id="desktop-raw-text" rows="1" class="field-control px-3 py-1.5 text-xs resize-none leading-5 block whitespace-nowrap overflow-hidden" placeholder="可直接於雲端藥歷網頁 Ctrl+A 全選複製貼上、貼上 UD 處方，或每行一筆藥名…"></textarea>
                     </div>
 
                     <button onclick="app.loadDemoData('desktop')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold shrink-0 transition-colors" title="帶入模擬雲端藥歷測試資料">
@@ -811,14 +812,15 @@
                                 </th>
                                 <th class="py-2.5 px-1 w-7 text-center border-y border-slate-200">#</th>
                                 <th class="col-image py-2.5 px-1 w-14 text-center border-y border-slate-200">外觀圖</th>
-                                <th class="py-2.5 px-2 w-[15%] border-y border-slate-200">商品名</th>
-                                <th class="col-chbrand py-2.5 px-2 w-[12%] border-y border-slate-200">中文品名</th>
-                                <th class="col-generic py-2.5 px-2 w-[13%] border-y border-slate-200">學名 / 成分</th>
+                                <th class="py-2.5 px-2 w-[14%] border-y border-slate-200">商品名</th>
+                                <th class="col-chbrand py-2.5 px-2 w-[11%] border-y border-slate-200">中文品名</th>
+                                <th class="col-generic py-2.5 px-2 w-[12%] border-y border-slate-200">學名 / 成分</th>
                                 <th class="col-pharmclass py-2.5 px-2 w-[9%] border-y border-slate-200">藥理分類</th>
                                 <th class="col-usage py-2.5 px-2 w-[9%] border-y border-slate-200">用法用量</th>
                                 <th class="col-appearance py-2.5 px-2 w-[11%] border-y border-slate-200">外觀描述</th>
-                                <th class="col-stopmed py-2.5 px-2 w-[20%] border-y border-slate-200">停藥建議</th>
-                                <th class="col-resume py-2.5 px-2 w-[16%] border-y border-slate-200">復藥時機 / 說明</th>
+                                <th class="col-remdays py-2.5 px-1 w-[62px] text-center border-y border-slate-200" title="雲端藥歷單筆餘藥日數試算">餘藥天數</th>
+                                <th class="col-stopmed py-2.5 px-2 w-[19%] border-y border-slate-200">停藥建議</th>
+                                <th class="col-resume py-2.5 px-2 w-[15%] border-y border-slate-200">復藥時機 / 說明</th>
                                 <th class="col-nhicode py-2.5 px-2 w-24 border-y border-slate-200">健保碼</th>
                                 <th class="col-note py-2.5 px-2 w-[11%] border-y border-slate-200">臨床備註</th>
                                 <th class="py-2.5 px-1 w-[56px] text-center border-y border-r border-slate-200 rounded-tr-lg">操作</th>
@@ -1005,14 +1007,18 @@
                     <textarea id="edit-resume" rows="2" class="field-control px-3 py-1.5 text-xs leading-relaxed"></textarea>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">健保碼</label>
-                        <input type="text" id="edit-nhi" class="field-control px-3 py-1.5 text-xs font-mono uppercase">
+                        <input type="text" id="edit-nhi" class="field-control px-2.5 py-1.5 text-xs font-mono uppercase">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">用法用量</label>
-                        <input type="text" id="edit-usage" class="field-control px-3 py-1.5 text-xs">
+                        <input type="text" id="edit-usage" class="field-control px-2.5 py-1.5 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">餘藥天數</label>
+                        <input type="text" id="edit-remdays" class="field-control px-2.5 py-1.5 text-xs font-mono text-center" placeholder="天">
                     </div>
                 </div>
 
@@ -1605,6 +1611,7 @@
             { key: 'pharmclass', label: '藥理分類', defaultShow: true },
             { key: 'usage', label: '用法用量', defaultShow: false },
             { key: 'appearance', label: '外觀描述', defaultShow: false },
+            { key: 'remdays', label: '餘藥天數', defaultShow: true },
             { key: 'stopmed', label: '停藥建議', defaultShow: true },
             { key: 'resume', label: '復藥時機 / 說明', defaultShow: true },
             { key: 'nhicode', label: '健保碼', defaultShow: false },
@@ -1784,6 +1791,13 @@
                     const u = String(url).trim();
                     if (!u || u.startsWith('data:') || u.includes('mcp.fda.gov.tw')) return u;
                     return `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${width}&q=70&output=webp`;
+                },
+                // 將 ClCr 數值或區間格式化加上單位 mL/min（已有單位則不重複附加）
+                formatClcrDisplay: (raw) => {
+                    const s = String(raw || '').trim();
+                    if (!s) return '';
+                    if (/ml\s*\/\s*min/i.test(s)) return s;
+                    return `${s} mL/min`;
                 },
                 // 外觀描述中單獨出現之「無」（刻痕欄）改顯示為「無刻痕」以利直覺辨識
                 formatAppearance: (raw) => {
@@ -2194,15 +2208,42 @@
                 }
             };
 
-            // ==================== 醫囑解析器（完整保留雲端藥歷與 UD 處方解析） ====================
+            // ==================== 醫囑解析器（支援健保雲端藥歷網頁 Ctrl+A 全選貼上、實體卡／天災無卡模式、餘藥天數與 UD 處方） ====================
             const parser = {
+                // 從健保雲端查詢系統 Ctrl+A 頁首自動擷取病人基本資料（實體卡：姓名＋民國出生日＋性別；天災無卡：性別）
+                extractPatientMeta: (text) => {
+                    const meta = { name: '', dob: '', gender: '', mode: '' };
+                    if (!text) return meta;
+                    const normalized = String(text).replace(/\r\n/g, '\n');
+
+                    // 實體卡模式：身分證號： F128***538林其仁民 81/01/04男 查詢其他保險對象...（支援姓名含「男/女/民」字）
+                    const cardRx = /身分證號[：:]\s*[A-Za-z][A-Za-z0-9*]{9}\s*([^\s\d]{1,15}?)\s*民\s*(\d{2,3}\/\d{1,2}\/\d{1,2})\s*(男|女)?/;
+                    const cardMatch = normalized.match(cardRx);
+                    if (cardMatch) {
+                        meta.name = (cardMatch[1] || '').trim();
+                        meta.dob = (cardMatch[2] || '').trim();
+                        meta.gender = (cardMatch[3] || '').trim();
+                        meta.mode = 'card';
+                        return meta;
+                    }
+
+                    // 天災查詢（無卡）模式：身分證號： F128***538男
+                    const disasterRx = /身分證號[：:]\s*[A-Za-z][A-Za-z0-9*]{9}\s*(男|女)/;
+                    const disasterMatch = normalized.match(disasterRx);
+                    if (disasterMatch) {
+                        meta.gender = (disasterMatch[1] || '').trim();
+                        meta.mode = 'disaster';
+                    }
+                    return meta;
+                },
+
                 process: (text) => {
                     if (!text || !text.trim()) {
                         utils.toast('請先貼上醫囑或藥品內容', 'info');
                         return [];
                     }
                     const results = [];
-                    const makeItem = (brandName, genericName, usage, nhiCode) => ({
+                    const makeItem = (brandName, genericName, usage, nhiCode, remainingDays = '') => ({
                         id: utils.id(),
                         brandName: (brandName || '').trim(),
                         chBrandName: '',
@@ -2211,14 +2252,17 @@
                         usage: (usage || '').trim(),
                         appearance: '',
                         imageUrl: '',
+                        remainingDays: String(remainingDays ?? '').trim(),
                         stopAdvice: '',
                         resumeAdvice: '',
                         nhiCode: utils.normNhi(nhiCode),
                         note: ''
                     });
 
+                    const normalizedText = String(text).replace(/\r\n/g, '\n');
+
                     if (state.parseMode === 'ud') {
-                        text.split('\n').forEach(line => {
+                        normalizedText.split('\n').forEach(line => {
                             const str = line.trim()
                                 .replace(/^處理中(?:\.\.\.)?\s*/, '')
                                 .replace(/^\d{2,3}[/\\-]?\d{2}[/\\-]?\d{2}\s*/, '')
@@ -2236,10 +2280,26 @@
                                     usage = `${fallbackMatch[2]} ${fallbackMatch[3].toUpperCase()}`.trim();
                                 }
                             }
-                            if (brandName) results.push(makeItem(brandName, genericName, usage, ''));
+                            if (brandName) results.push(makeItem(brandName, genericName, usage, '', ''));
                         });
                     } else {
-                        const cloudLines = text.split('\n').reduce((lines, line) => {
+                        const rawLines = normalizedText.split('\n');
+
+                        // 若貼上內容含表頭（如直接 Ctrl+A 複製雲端藥歷網頁），動態計算「單筆餘藥日數試算」相對於「藥品代碼」之欄位位移
+                        let remDayOffset = 7;
+                        for (const rawL of rawLines) {
+                            if (rawL.includes('\t') && rawL.includes('藥品代碼')) {
+                                const hdrs = rawL.split('\t').map(h => h.trim());
+                                const cIdx = hdrs.findIndex(h => h.includes('藥品代碼'));
+                                const rIdx = hdrs.findIndex(h => h.includes('單筆餘藥日數'));
+                                if (cIdx !== -1 && rIdx !== -1 && rIdx > cIdx) {
+                                    remDayOffset = rIdx - cIdx;
+                                }
+                                break;
+                            }
+                        }
+
+                        const cloudLines = rawLines.reduce((lines, line) => {
                             const current = line.trim();
                             if (!current) return lines;
                             const prev = lines[lines.length - 1] || '';
@@ -2248,7 +2308,7 @@
                             const prevStartsWithCode = codeRx.test(prev);
                             if (currentStartsWithCode && prev && prev.includes('\t') && !prevStartsWithCode) {
                                 lines[lines.length - 1] = prev + '\t' + current;
-                            } else if (text.includes('\t') && prev && !current.includes('\t') && !prev.includes('\t')) {
+                            } else if (normalizedText.includes('\t') && prev && !current.includes('\t') && !prev.includes('\t')) {
                                 lines[lines.length - 1] = prev + '\t' + current;
                             } else {
                                 lines.push(current);
@@ -2256,16 +2316,16 @@
                             return lines;
                         }, []);
 
-                        const isTabNhiDump = text.includes('\t') && /(?:^|\t|\s)(?=[a-zA-Z0-9]{10}(?:\t|\s|$))(?=[a-zA-Z0-9]*\d)[a-zA-Z][a-zA-Z0-9]{9}(?:\t|\s|$)/.test(text);
+                        const isTabNhiDump = normalizedText.includes('\t') && /(?:^|\t|\s)(?=[a-zA-Z0-9]{10}(?:\t|\s|$))(?=[a-zA-Z0-9]*\d)[a-zA-Z][a-zA-Z0-9]{9}(?:\t|\s|$)/.test(normalizedText);
 
                         cloudLines.forEach(line => {
                             const str = line.trim()
                                 .replace(/^處理中(?:\.\.\.)?\s*/, '')
                                 .replace(/^\d{2,3}[/\\-]?\d{2}[/\\-]?\d{2}\s*/, '');
                             if (!str || str.includes('藥品代碼') || str.includes('藥品名稱')) return;
-                            if (/^(藥局|門診|住診|急診|住院|療效不等)$/.test(str)) return;
+                            if (/^(藥局|門診|住診|急診|住院|療效不等|搜尋|篩選器|更多|本頁注意事項|查詢|摘要\\病人資訊)$/.test(str)) return;
 
-                            let brandName = '', genericName = '', usage = '', nhiCode = '';
+                            let brandName = '', genericName = '', usage = '', nhiCode = '', remainingDays = '';
                             let isParsed = false;
 
                             if (str.includes('\t')) {
@@ -2281,11 +2341,16 @@
                                     if (freq && totalQty && days) usage = `${freq} 共${totalQty}# ${days}天`;
                                     else if (freq && totalQty) usage = `${freq} 共${totalQty}#`;
                                     else usage = freq;
+
+                                    const remRaw = (parts[codeIndex + remDayOffset] || '').trim();
+                                    if (/^-?\d+(?:\.\d+)?$/.test(remRaw)) {
+                                        remainingDays = remRaw;
+                                    }
                                     isParsed = true;
                                 }
                             }
 
-                            // 雲端藥歷表格貼上時，僅保留成功解析出 10 碼健保藥品代碼的列，徹底過濾「藥局／門診／住診／診斷」等換行雜訊
+                            // 雲端藥歷網頁 Ctrl+A 或表格貼上時，僅保留成功解析出 10 碼健保藥品代碼的列，徹底過濾導覽列、摘要、來源、診斷、分頁等雜訊
                             if (isTabNhiDump && !isParsed) return;
 
                             if (!isParsed) {
@@ -2310,7 +2375,7 @@
                             }
 
                             if (!brandName && !genericName && !nhiCode) return;
-                            results.push(makeItem(brandName || genericName, genericName, usage, nhiCode));
+                            results.push(makeItem(brandName || genericName, genericName, usage, nhiCode, remainingDays));
                         });
                     }
                     return results;
@@ -2585,7 +2650,7 @@
                     table.classList.remove('hidden');
 
                     if (list.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="14" class="py-12 text-center text-slate-400 font-medium border-b border-slate-200">目前篩選條件下無符合的藥品</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="15" class="py-12 text-center text-slate-400 font-medium border-b border-slate-200">目前篩選條件下無符合的藥品</td></tr>`;
                         return;
                     }
 
@@ -2636,6 +2701,9 @@
                             </td>
                             <td class="col-appearance py-2 px-1 border-b border-slate-200">
                                 <textarea rows="1" class="cell-input text-slate-600 break-words" data-field="appearance" placeholder="外觀描述">${utils.esc(med.appearance)}</textarea>
+                            </td>
+                            <td class="col-remdays py-2 px-1 border-b border-slate-200 text-center">
+                                <input type="text" class="cell-input text-center font-mono text-xs ${(() => { const v = String(med.remainingDays ?? '').trim(); if (!v) return 'text-slate-400'; const n = parseFloat(v); return (!isNaN(n) && n > 0) ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-slate-50 text-slate-400'; })()}" data-field="remainingDays" value="${utils.esc(med.remainingDays ?? '')}" placeholder="—">
                             </td>
                             <td class="col-stopmed py-2 px-1 border-b border-slate-200">
                                 <textarea rows="1" class="cell-input ${adviceCls} break-words" data-field="stopAdvice" placeholder="無停藥建議">${utils.esc(med.stopAdvice)}</textarea>
@@ -2768,7 +2836,10 @@
                                     </div>
                                     <div class="flex items-center justify-between gap-1.5 min-w-0 text-[11px] text-slate-500">
                                         <span class="truncate">${utils.esc(med.chBrandName ? `${med.chBrandName} · ` : '')}${utils.esc(med.genericName || '未填學名')}</span>
-                                        ${med.pharmClass ? `<span class="px-1.5 rounded bg-clinical-50 text-clinical-800 border border-clinical-200 text-[10px] font-semibold shrink-0">${utils.esc(med.pharmClass)}</span>` : ''}
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            ${(() => { const v = String(med.remainingDays ?? '').trim(); if (!v) return ''; const n = parseFloat(v); const cls = (!isNaN(n) && n > 0) ? 'bg-emerald-50 text-emerald-700 border-emerald-200 font-bold' : 'bg-slate-100 text-slate-500 border-slate-200'; return `<span class="px-1.5 rounded border text-[10px] ${cls}">餘藥${utils.esc(v)}天</span>`; })()}
+                                            ${med.pharmClass ? `<span class="px-1.5 rounded bg-clinical-50 text-clinical-800 border border-clinical-200 text-[10px] font-semibold">${utils.esc(med.pharmClass)}</span>` : ''}
+                                        </div>
                                     </div>
                                     <div class="flex items-center justify-between gap-1.5 min-w-0">
                                         <span class="text-[11px] truncate ${info.level === 'stop' ? 'text-rose-700 font-semibold' : info.level === 'sameday' ? 'text-amber-800 font-semibold' : 'text-slate-500'}">${utils.esc(summaryLine)}</span>
@@ -3164,6 +3235,12 @@
                                 ui.updateKPIs();
                                 ui.renderTimelines();
                             }
+                            if (field === 'remainingDays') {
+                                const v = String(med.remainingDays ?? '').trim();
+                                const n = parseFloat(v);
+                                const remCls = !v ? 'text-slate-400' : ((!isNaN(n) && n > 0) ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-slate-50 text-slate-400');
+                                e.target.className = `cell-input text-center font-mono text-xs ${remCls}`;
+                            }
                             debouncedSave();
                         });
 
@@ -3270,7 +3347,7 @@
                             : 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all';
                     });
                     const ph = mode === 'cloud'
-                        ? '貼上健保雲端藥歷內容，或每行一筆藥名／學名…'
+                        ? '可直接於雲端藥歷網頁 Ctrl+A 全選複製貼上，或每行一筆藥名／學名…'
                         : '貼上 UD 處方內容（例：Plavix 75mg 1 TAB QD）…';
                     const dTa = document.getElementById('desktop-raw-text');
                     const mTa = document.getElementById('mobile-raw-text');
@@ -3367,12 +3444,33 @@
                     else if (target === 'guide') { state.mobileGuidePage += delta; ui.renderClinicalGuides(); }
                 },
 
-                // 解析貼上的醫囑並立即比對
+                // 解析貼上的醫囑並立即比對（支援雲端藥歷網頁 Ctrl+A 自動擷取姓名、出生日、性別與餘藥天數）
                 parseAndAdd: async (source) => {
                     const ta = document.getElementById(source === 'mobile' ? 'mobile-raw-text' : 'desktop-raw-text');
                     if (!ta) return;
-                    const parsed = parser.process(ta.value);
+                    const rawText = ta.value;
+                    const parsed = parser.process(rawText);
                     if (parsed.length === 0) return;
+
+                    // 若為雲端藥歷模式，自動擷取實體卡／天災查詢之病人基本資料（姓名、民國出生日、性別）
+                    let ptFilledNotes = [];
+                    if (state.parseMode === 'cloud') {
+                        const ptMeta = parser.extractPatientMeta(rawText);
+                        if (ptMeta.name) {
+                            const el = document.getElementById('pt-name');
+                            if (el) el.value = ptMeta.name;
+                            ptFilledNotes.push(ptMeta.name);
+                        }
+                        if (ptMeta.dob) {
+                            const el = document.getElementById('pt-dob');
+                            if (el) el.value = ptMeta.dob;
+                            ptFilledNotes.push(`民 ${ptMeta.dob}`);
+                        }
+                        if (ptMeta.gender) {
+                            const el = document.getElementById('pt-gender');
+                            if (el) el.value = ptMeta.gender;
+                        }
+                    }
 
                     if (!preopDbLoaded) {
                         try { await db.loadPreop(); } catch {}
@@ -3390,9 +3488,14 @@
                     storage.save();
                     state.mobileListPage = 1;
                     ui.renderAll();
+                    if (ptFilledNotes.length > 0) {
+                        api.updatePrintView();
+                        api.regenerateSoap(false);
+                    }
 
                     const stopCount = parsed.filter(m => ['stop', 'sameday'].includes(clinical.analyzeMed(m).level)).length;
-                    utils.toast(`已加入 ${parsed.length} 筆藥品（其中 ${stopCount} 筆需留意停藥）`);
+                    const ptHint = ptFilledNotes.length > 0 ? `，已帶入基本資料（${ptFilledNotes.join('、')}）` : '';
+                    utils.toast(`已加入 ${parsed.length} 筆藥品（其中 ${stopCount} 筆需留意停藥${ptHint}）`);
 
                     if (source === 'mobile') api.setMobileTab('list');
                 },
@@ -3910,6 +4013,8 @@
                     document.getElementById('edit-resume').value = med.resumeAdvice || '';
                     document.getElementById('edit-nhi').value = med.nhiCode || '';
                     document.getElementById('edit-usage').value = med.usage || '';
+                    const editRem = document.getElementById('edit-remdays');
+                    if (editRem) editRem.value = med.remainingDays ?? '';
                     document.getElementById('edit-note').value = med.note || '';
                     document.getElementById('edit-appearance').value = med.appearance || '';
                     document.getElementById('edit-imageurl').value = med.imageUrl || '';
@@ -3946,6 +4051,8 @@
                     med.resumeAdvice = document.getElementById('edit-resume').value.trim();
                     med.nhiCode = utils.normNhi(document.getElementById('edit-nhi').value);
                     med.usage = document.getElementById('edit-usage').value.trim();
+                    const editRem = document.getElementById('edit-remdays');
+                    if (editRem) med.remainingDays = editRem.value.trim();
                     med.note = document.getElementById('edit-note').value.trim();
                     med.appearance = document.getElementById('edit-appearance').value.trim();
                     med.imageUrl = document.getElementById('edit-imageurl').value.trim();
@@ -4429,7 +4536,7 @@
                         diagnosis: (document.getElementById('pt-diagnosis')?.value || '').trim(),
                         procedure,
                         opDate: (document.getElementById('pt-opdate')?.value || state.surgeryDate || '').trim(),
-                        clcr: rawClcr || (state.crcl ? `${state.crcl} mL/min` : '')
+                        clcr: utils.formatClcrDisplay(rawClcr || state.crcl)
                     };
                 },
 
