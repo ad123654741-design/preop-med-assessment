@@ -1018,7 +1018,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">餘藥天數</label>
-                        <input type="text" id="edit-remdays" class="field-control px-2.5 py-1.5 text-xs font-mono text-center" placeholder="天">
+                        <input type="text" id="edit-remdays" onfocus="if(this.value.trim()==='0'){this.dataset.restoreZero='1';this.value='';}" onblur="if(this.value.trim()===''&&this.dataset.restoreZero==='1'){this.value='0';}delete this.dataset.restoreZero;" oninput="delete this.dataset.restoreZero;const c=this.value.replace(/^0+(?=\d)/,'');if(c!==this.value)this.value=c;" class="field-control px-2.5 py-1.5 text-xs font-mono text-center" placeholder="天">
                     </div>
                 </div>
 
@@ -3237,12 +3237,47 @@
                                 ui.renderTimelines();
                             }
                             if (field === 'remainingDays') {
+                                delete e.target.dataset.restoreZero;
+                                const cleaned = e.target.value.replace(/^0+(?=\d)/, '');
+                                if (cleaned !== e.target.value) {
+                                    e.target.value = cleaned;
+                                    med[field] = cleaned;
+                                }
                                 const v = String(med.remainingDays ?? '').trim();
                                 const n = parseFloat(v);
                                 const remCls = !v ? 'text-slate-400' : ((!isNaN(n) && n > 0) ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-slate-50 text-slate-400');
                                 e.target.className = `cell-input text-center font-mono text-xs ${remCls}`;
                             }
                             debouncedSave();
+                        });
+
+                        // 餘藥天數為 0 時，點擊進入直接清除 0 方便輸入（未輸入直接離開則自動還原為 0；按 Backspace/Delete 可真正清空）
+                        tbody.addEventListener('focusin', (e) => {
+                            if (e.target.dataset?.field !== 'remainingDays') return;
+                            if (e.target.value.trim() === '0') {
+                                e.target.dataset.restoreZero = '1';
+                                e.target.value = '';
+                            }
+                        });
+                        tbody.addEventListener('keydown', (e) => {
+                            if (e.target.dataset?.field !== 'remainingDays') return;
+                            if ((e.key === 'Backspace' || e.key === 'Delete') && e.target.dataset.restoreZero === '1') {
+                                delete e.target.dataset.restoreZero;
+                                const tr = e.target.closest('tr[data-id]');
+                                const med = tr ? medList.find(m => m.id === tr.dataset.id) : null;
+                                if (med) {
+                                    med.remainingDays = '';
+                                    e.target.className = 'cell-input text-center font-mono text-xs text-slate-400';
+                                    debouncedSave();
+                                }
+                            }
+                        });
+                        tbody.addEventListener('focusout', (e) => {
+                            if (e.target.dataset?.field !== 'remainingDays') return;
+                            if (e.target.value.trim() === '' && e.target.dataset.restoreZero === '1') {
+                                e.target.value = '0';
+                            }
+                            delete e.target.dataset.restoreZero;
                         });
 
                         tbody.addEventListener('change', (e) => {
