@@ -279,6 +279,9 @@
             #print-handout-sheet .print-card {
                 border: 0.75pt solid #64748b !important;
             }
+            .soap-chk-box {
+                border: 0.75pt solid #0f172a !important;
+            }
             body.print-mode-both #print-soap-sheet,
             body.print-mode-both #print-handout-sheet {
                 display: block !important;
@@ -1224,7 +1227,13 @@
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 mb-0.5">手術／處置</label>
-                            <input type="text" id="pt-procedure" oninput="app.onPatientInfoChange()" class="field-control px-2.5 py-1.5 text-xs" placeholder="例：全人工膝關節置換術">
+                            <select id="pt-procedure-select" onchange="app.onProcedureSelectChange(this.value)" class="field-control px-2 py-1.5 text-xs">
+                                <option value="">未填</option>
+                                <option value="全人工膝關節置換術(TKR)">全人工膝關節置換術(TKR)</option>
+                                <option value="全人工髖關節置換術(THR)">全人工髖關節置換術(THR)</option>
+                                <option value="__custom__">自行輸入…</option>
+                            </select>
+                            <input type="text" id="pt-procedure-custom" oninput="app.onPatientInfoChange()" class="hidden field-control px-2.5 py-1 text-xs mt-1" placeholder="請輸入手術／處置名稱">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 mb-0.5">手術日期（與主頁連動）</label>
@@ -1257,14 +1266,14 @@
                     </div>
                 </div>
 
-                <!-- SOAP 專屬：臨床諮詢快速勾選（結構化對齊排版，單擊即時連動 S/A） -->
+                <!-- SOAP 專屬：臨床諮詢快速勾選（預設皆不勾選避免留存未詢問資訊，單擊即時連動 S/A） -->
                 <div id="soap-controls" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
-                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class="ph-fill ph-sparkle text-clinical-600"></i> 臨床諮詢快速勾選 <span class="text-[11px] font-normal text-slate-500">（勾選自動連動 S 與 A，下方各欄皆可直接編輯）</span></span>
+                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class="ph-fill ph-sparkle text-clinical-600"></i> 臨床諮詢快速勾選 <span class="text-[11px] font-normal text-slate-500">（僅勾選實際詢問之項目，自動連動 S 與 A）</span></span>
                         <div class="flex items-center gap-2">
                             <input type="text" id="soap-pharmacist" oninput="app.syncSoapMirrors()" class="field-control !w-36 px-2.5 py-1 text-xs" placeholder="評估藥師姓名（選填）">
-                            <button onclick="app.regenerateSoap(true)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1 shrink-0">
-                                <i class="ph ph-arrows-clockwise text-sm"></i> 重新自動帶入
+                            <button onclick="app.resetSoapChecks()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-slate-700 hover:text-rose-700 text-xs font-bold flex items-center gap-1 shrink-0 transition-colors" title="清除所有臨床諮詢勾選項目">
+                                <i class="ph ph-arrow-counter-clockwise text-sm"></i> 重置勾選
                             </button>
                         </div>
                     </div>
@@ -1274,7 +1283,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
                             <span class="sm:w-24 shrink-0 font-bold text-slate-800">服藥順從性</span>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="按時服藥" checked onchange="app.onSoapCheckChange('adherence')" class="accent-slate-900"> 按時服藥</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="按時服藥" onchange="app.onSoapCheckChange('adherence')" class="accent-slate-900"> 按時服藥</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="偶爾未按時服藥" onchange="app.onSoapCheckChange('adherence')" class="accent-amber-600"> 偶爾未按時服藥</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="常未按時服藥" onchange="app.onSoapCheckChange('adherence')" class="accent-rose-600"> 常未按時服藥</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="自行調整藥物" onchange="app.onSoapCheckChange('adherence')" class="accent-rose-600"> 自行調整藥物</label>
@@ -1285,7 +1294,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
                             <span class="sm:w-24 shrink-0 font-bold text-slate-800">藥品儲存方式</span>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-storage" value="置於原藥袋" checked onchange="app.onSoapCheckChange('storage')" class="accent-slate-900"> 置於原藥袋</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-storage" value="置於原藥袋" onchange="app.onSoapCheckChange('storage')" class="accent-slate-900"> 置於原藥袋</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-storage" value="藥盒" onchange="app.onSoapCheckChange('storage')" class="accent-slate-900"> 藥盒</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-storage" value="未整理混和一袋" onchange="app.onSoapCheckChange('storage')" class="accent-amber-600"> 未整理混和一袋</label>
                             </div>
@@ -1295,7 +1304,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
                             <span class="sm:w-24 shrink-0 font-bold text-slate-800">保健品／成藥</span>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-no-otc" checked onchange="app.onSoapCheckChange('no-otc')" class="accent-slate-900"> 回覆未併用保健品／中草藥／成藥</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-no-otc" onchange="app.onSoapCheckChange('no-otc')" class="accent-slate-900"> 回覆未併用保健品／中草藥／成藥</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-has-otc" onchange="app.onSoapCheckChange('has-otc')" class="accent-amber-600"> 有併用保健品／中草藥（需留意停用）</label>
                             </div>
                         </div>
@@ -1304,7 +1313,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
                             <span class="sm:w-24 shrink-0 font-bold text-slate-800">過敏史</span>
                             <div class="flex flex-wrap items-center gap-1.5 flex-1">
-                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-nkda" checked onchange="app.onSoapCheckChange('nkda')" class="accent-slate-900"> 無已知過敏 (NKDA)</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-nkda" onchange="app.onSoapCheckChange('nkda')" class="accent-slate-900"> 無已知過敏 (NKDA)</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-has-allergy" onchange="app.onSoapCheckChange('has-allergy')" class="accent-rose-600"> 有過敏史</label>
                                 <input type="text" id="soap-allergy-detail" oninput="app.onSoapCheckChange('allergy-text')" class="field-control !w-48 px-2.5 py-1 text-xs" placeholder="填寫過敏藥品／反應">
                             </div>
@@ -1314,7 +1323,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
                             <span class="sm:w-24 shrink-0 font-bold text-slate-800">社會史</span>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-social-none" checked onchange="app.onSoapCheckChange('social-none')" class="accent-slate-900"> 無菸酒檳榔</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-social-none" onchange="app.onSoapCheckChange('social-none')" class="accent-slate-900"> 無菸酒檳榔</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-smoke" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 抽菸</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-alcohol" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 喝酒</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-betel" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 檳榔</label>
@@ -1330,7 +1339,7 @@
                 <div class="border-t-4 border-b-2 border-slate-900 py-3 flex flex-col sm:flex-row print:flex-row justify-between items-start sm:items-end print:items-end gap-2">
                     <div>
                         <div class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-slate-500">PRE-OPERATIVE CLINICAL PHARMACY CARE RECORD</div>
-                        <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-0.5">術前藥事照護記錄（SOAP）</h1>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-0.5">臺北榮民總醫院玉里分院 術前藥事照護記錄</h1>
                     </div>
                     <div class="text-left sm:text-right print:text-right text-xs font-mono space-y-0.5 shrink-0">
                         <div>記錄日期：<span id="soap-date" class="font-bold text-slate-900"></span></div>
@@ -1439,10 +1448,21 @@
                 </table>
 
                 <!-- 瑞士制底欄簽章區 -->
-                <div class="pt-3 border-t-2 border-slate-900 flex flex-wrap justify-between items-end gap-3 text-xs text-slate-900">
-                    <div class="flex items-end gap-10">
+                <div class="pt-3 border-t-2 border-slate-900 flex flex-wrap justify-between items-center gap-3 text-xs text-slate-900">
+                    <div class="flex flex-wrap items-center gap-x-8 gap-y-2">
                         <div>評估藥師：<span id="soap-pharmacist-print" class="font-bold border-b border-slate-900 px-2 pb-0.5"></span></div>
-                        <div>病人／家屬 簽章：</div>
+                        <div class="min-w-[140px]">病人／家屬 簽章：</div>
+                        <div class="flex items-center gap-2">
+                            <span>醫師是否接受建議：</span>
+                            <button type="button" id="soap-accept-yes" onclick="app.setDoctorAccepted('yes')" class="inline-flex items-center gap-1 cursor-pointer select-none hover:opacity-80" title="點選切換">
+                                <span>是</span>
+                                <span class="soap-chk-box inline-flex items-center justify-center w-3.5 h-3.5 border border-slate-900 text-[10px] font-bold leading-none">✓</span>
+                            </button>
+                            <button type="button" id="soap-accept-no" onclick="app.setDoctorAccepted('no')" class="inline-flex items-center gap-1 cursor-pointer select-none hover:opacity-80 ml-1" title="點選切換">
+                                <span>否</span>
+                                <span class="soap-chk-box inline-flex items-center justify-center w-3.5 h-3.5 border border-slate-900 text-[10px] font-bold leading-none"></span>
+                            </button>
+                        </div>
                     </div>
                     <p class="print-hide text-[10px] font-mono uppercase tracking-wider text-slate-500">PRE-OP MED ASSESSMENT｜製作者：其仁藥師</p>
                 </div>
@@ -1600,7 +1620,8 @@
 
                 // 匯出文件與 SOAP 狀態
                 exportDoc: 'handout', // 'handout' | 'soap'
-                soapDirty: { s: false, o: false, a: false, p: false }
+                soapDirty: { s: false, o: false, a: false, p: false },
+                doctorAccepted: 'yes' // 'yes' | 'no'
             };
 
             // 雲端資料庫快取（大幅提升切換風險與查詢速度）
@@ -1727,6 +1748,14 @@
                     const u = String(url).trim();
                     if (!u || u.startsWith('data:') || u.includes('mcp.fda.gov.tw')) return u;
                     return `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${width}&q=70&output=webp`;
+                },
+                // 外觀描述中單獨出現之「無」（刻痕欄）改顯示為「無刻痕」以利直覺辨識
+                formatAppearance: (raw) => {
+                    const s = String(raw || '').trim();
+                    if (!s) return '';
+                    return s.split('、')
+                        .map(seg => seg.split('／').map(p => p.trim() === '無' ? '無刻痕' : p.trim()).join('／'))
+                        .join('、');
                 }
             };
 
@@ -1735,7 +1764,7 @@
                 load: () => {
                     try {
                         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-                        medList = Array.isArray(raw) ? raw : [];
+                        medList = Array.isArray(raw) ? raw.map(m => ({ ...m, appearance: utils.formatAppearance(m.appearance) })) : [];
                     } catch { medList = []; }
                     try {
                         const pref = JSON.parse(localStorage.getItem(PREF_KEY));
@@ -1835,9 +1864,16 @@
                             const code = utils.normNhi(r.A);
                             if (idx === 0 && (!code || String(r.A || '').includes('健保碼'))) return;
                             const descParts = [r.V, r.X, r.Z, r.AA]
-                                .map(v => String(v || '').trim())
-                                .filter(Boolean)
-                                .map(v => Array.from(new Set(v.split(/;+/).map(s => s.trim()).filter(Boolean))).join('／'))
+                                .map((v, colIdx) => {
+                                    const cleaned = String(v || '').trim();
+                                    if (!cleaned) return '';
+                                    return Array.from(new Set(
+                                        cleaned.split(/;+/).map(s => {
+                                            const t = s.trim();
+                                            return (colIdx === 1 && t === '無') ? '無刻痕' : t;
+                                        }).filter(Boolean)
+                                    )).join('／');
+                                })
                                 .filter(Boolean);
                             const entry = {
                                 nhiCode: code,
@@ -3778,28 +3814,22 @@
                     document.getElementById('mobile-list-search-clear')?.classList.add('hidden');
 
                     // 清空所有 10 項病人基本資料（保留評估藥師姓名方便同一藥師連續作業）
-                    ['pt-name', 'pt-gender', 'pt-nid', 'pt-dob', 'pt-mrn', 'pt-doctor-select', 'pt-doctor-custom', 'pt-diagnosis', 'pt-procedure', 'pt-opdate', 'pt-clcr'].forEach(id => {
+                    ['pt-name', 'pt-gender', 'pt-nid', 'pt-dob', 'pt-mrn', 'pt-doctor-select', 'pt-doctor-custom', 'pt-diagnosis', 'pt-procedure-select', 'pt-procedure-custom', 'pt-opdate', 'pt-clcr'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) el.value = '';
                     });
                     document.getElementById('pt-doctor-custom')?.classList.add('hidden');
+                    document.getElementById('pt-procedure-custom')?.classList.add('hidden');
 
-                    // 重設所有臨床諮詢快速勾選回乾淨預設值
-                    const defaultAdh = document.querySelector('input[name="soap-adherence"][value="按時服藥"]');
-                    if (defaultAdh) defaultAdh.checked = true;
-                    const defaultSto = document.querySelector('input[name="soap-storage"][value="置於原藥袋"]');
-                    if (defaultSto) defaultSto.checked = true;
-                    const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
-                    setChk('chk-no-otc', true);
-                    setChk('chk-has-otc', false);
-                    setChk('chk-nkda', true);
-                    setChk('chk-has-allergy', false);
+                    // 重置所有臨床諮詢快速勾選為未勾選（避免殘留未詢問資訊），醫師接受建議重設為預設「是」
+                    document.querySelectorAll('input[name="soap-adherence"], input[name="soap-storage"]').forEach(r => { r.checked = false; });
+                    ['chk-no-otc', 'chk-has-otc', 'chk-nkda', 'chk-has-allergy', 'chk-social-none', 'chk-smoke', 'chk-alcohol', 'chk-betel'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.checked = false;
+                    });
                     const allergyDetail = document.getElementById('soap-allergy-detail');
                     if (allergyDetail) allergyDetail.value = '';
-                    setChk('chk-social-none', true);
-                    setChk('chk-smoke', false);
-                    setChk('chk-alcohol', false);
-                    setChk('chk-betel', false);
+                    api.setDoctorAccepted('yes');
 
                     storage.save();
                     storage.savePrefs();
@@ -4040,6 +4070,39 @@
                     api.onPatientInfoChange();
                 },
 
+                onProcedureSelectChange: (val) => {
+                    const customInput = document.getElementById('pt-procedure-custom');
+                    const isCustom = val === '__custom__';
+                    if (customInput) {
+                        customInput.classList.toggle('hidden', !isCustom);
+                        if (isCustom) customInput.focus();
+                        else customInput.value = '';
+                    }
+                    api.onPatientInfoChange();
+                },
+
+                setDoctorAccepted: (val) => {
+                    state.doctorAccepted = val === 'no' ? 'no' : 'yes';
+                    const yesBox = document.querySelector('#soap-accept-yes .soap-chk-box');
+                    const noBox = document.querySelector('#soap-accept-no .soap-chk-box');
+                    if (yesBox) yesBox.textContent = state.doctorAccepted === 'yes' ? '✓' : '';
+                    if (noBox) noBox.textContent = state.doctorAccepted === 'no' ? '✓' : '';
+                },
+
+                resetSoapChecks: () => {
+                    document.querySelectorAll('input[name="soap-adherence"], input[name="soap-storage"]').forEach(r => { r.checked = false; });
+                    ['chk-no-otc', 'chk-has-otc', 'chk-nkda', 'chk-has-allergy', 'chk-social-none', 'chk-smoke', 'chk-alcohol', 'chk-betel'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.checked = false;
+                    });
+                    const allergyDetail = document.getElementById('soap-allergy-detail');
+                    if (allergyDetail) allergyDetail.value = '';
+                    state.soapDirty.s = false;
+                    state.soapDirty.a = false;
+                    api.regenerateSoap(false);
+                    utils.toast('已重置所有臨床諮詢勾選', 'info');
+                },
+
                 getPatientInfo: () => {
                     const dobRaw = (document.getElementById('pt-dob')?.value || '').trim();
                     const parsedDob = utils.parseRocDob(dobRaw);
@@ -4048,6 +4111,10 @@
                     const doctor = docSel === '__custom__'
                         ? (document.getElementById('pt-doctor-custom')?.value || '').trim()
                         : docSel.trim();
+                    const procSel = document.getElementById('pt-procedure-select')?.value || '';
+                    const procedure = procSel === '__custom__'
+                        ? (document.getElementById('pt-procedure-custom')?.value || '').trim()
+                        : procSel.trim();
                     return {
                         name: (document.getElementById('pt-name')?.value || '').trim(),
                         gender: (document.getElementById('pt-gender')?.value || '').trim(),
@@ -4057,7 +4124,7 @@
                         mrn: (document.getElementById('pt-mrn')?.value || '').trim(),
                         doctor,
                         diagnosis: (document.getElementById('pt-diagnosis')?.value || '').trim(),
-                        procedure: (document.getElementById('pt-procedure')?.value || '').trim(),
+                        procedure,
                         opDate: (document.getElementById('pt-opdate')?.value || state.surgeryDate || '').trim(),
                         clcr: rawClcr || (state.crcl ? `${state.crcl} mL/min` : '')
                     };
@@ -4090,11 +4157,12 @@
                 },
 
                 clearPatientInfo: () => {
-                    ['pt-name', 'pt-gender', 'pt-nid', 'pt-dob', 'pt-mrn', 'pt-doctor-select', 'pt-doctor-custom', 'pt-diagnosis', 'pt-procedure', 'pt-clcr'].forEach(id => {
+                    ['pt-name', 'pt-gender', 'pt-nid', 'pt-dob', 'pt-mrn', 'pt-doctor-select', 'pt-doctor-custom', 'pt-diagnosis', 'pt-procedure-select', 'pt-procedure-custom', 'pt-clcr'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) el.value = '';
                     });
                     document.getElementById('pt-doctor-custom')?.classList.add('hidden');
+                    document.getElementById('pt-procedure-custom')?.classList.add('hidden');
                     api.onPatientClcrChange('');
                     utils.toast('已清除基本資料欄位', 'info');
                 },
@@ -4129,7 +4197,7 @@
                     }
                     if (kind === 'social-habit') {
                         const anyHabit = !!(smoke?.checked || alcohol?.checked || betel?.checked);
-                        if (socNone) socNone.checked = !anyHabit;
+                        if (anyHabit && socNone) socNone.checked = false;
                     }
 
                     state.soapDirty.s = false;
@@ -4204,15 +4272,15 @@
                             </tr>`;
                     }
 
-                    // 讀取臨床諮詢快速勾選項目
-                    const adherenceVal = document.querySelector('input[name="soap-adherence"]:checked')?.value || '按時服藥';
-                    const storageVal = document.querySelector('input[name="soap-storage"]:checked')?.value || '置於原藥袋';
-                    const isNoOtc = document.getElementById('chk-no-otc')?.checked;
-                    const isHasOtc = document.getElementById('chk-has-otc')?.checked;
-                    const isNkda = document.getElementById('chk-nkda')?.checked;
-                    const isHasAllergy = document.getElementById('chk-has-allergy')?.checked;
+                    // 讀取臨床諮詢快速勾選項目（未勾選者留空，絕不自動填寫未詢問資訊）
+                    const adherenceVal = document.querySelector('input[name="soap-adherence"]:checked')?.value || '';
+                    const storageVal = document.querySelector('input[name="soap-storage"]:checked')?.value || '';
+                    const isNoOtc = !!document.getElementById('chk-no-otc')?.checked;
+                    const isHasOtc = !!document.getElementById('chk-has-otc')?.checked;
+                    const isNkda = !!document.getElementById('chk-nkda')?.checked;
+                    const isHasAllergy = !!document.getElementById('chk-has-allergy')?.checked;
                     const allergyDetail = (document.getElementById('soap-allergy-detail')?.value || '').trim();
-                    const isSocNone = document.getElementById('chk-social-none')?.checked;
+                    const isSocNone = !!document.getElementById('chk-social-none')?.checked;
                     const habits = [];
                     if (document.getElementById('chk-smoke')?.checked) habits.push('抽菸');
                     if (document.getElementById('chk-alcohol')?.checked) habits.push('喝酒');
@@ -4225,50 +4293,48 @@
                     const continueItems = analyzed.filter(x => x.info.level === 'continue');
                     const actionable = [...stopItems, ...samedayItems, ...continueItems];
 
-                    // 自動組裝 S（主觀資料）
+                    // 自動組裝 S（主觀資料：僅列出實際有勾選詢問之項目）
                     if (!state.soapDirty.s) {
                         const sLines = [];
                         const procTxt = pt.procedure ? `「${pt.procedure}」` : '手術／處置';
                         const dateTxt = opDateDisplay ? `於 ${opDateDisplay} ` : '';
                         sLines.push(`病人預計${dateTxt}接受${procTxt}（評估屬${riskLabel}），由藥師進行術前用藥整合與停藥評估。`);
 
-                        const adhereSMap = {
-                            '按時服藥': '病人／家屬表示平時按時服藥，服藥順從性良好。',
-                            '偶爾未按時服藥': '病人／家屬表示偶爾未按時服藥，已提醒術前務必留意停藥與服藥時間。',
-                            '常未按時服藥': '病人／家屬表示平時常未按時服藥，服藥順從性欠佳，已特別提醒確實依指示執行術前停藥。',
-                            '自行調整藥物': '病人／家屬表示平時有自行調整藥物劑量或頻次情形，已提醒切勿自行更動術前停藥與用藥安排。'
-                        };
-                        sLines.push(`・服藥順從性：${adhereSMap[adherenceVal] || adherenceVal}`);
+                        if (adherenceVal) {
+                            const adhereSMap = {
+                                '按時服藥': '病人／家屬表示平時按時服藥，服藥順從性良好。',
+                                '偶爾未按時服藥': '病人／家屬表示偶爾未按時服藥，已提醒術前務必留意停藥與服藥時間。',
+                                '常未按時服藥': '病人／家屬表示平時常未按時服藥，服藥順從性欠佳，已特別提醒確實依指示執行術前停藥。',
+                                '自行調整藥物': '病人／家屬表示平時有自行調整藥物劑量或頻次情形，已提醒切勿自行更動術前停藥與用藥安排。'
+                            };
+                            sLines.push(`・服藥順從性：${adhereSMap[adherenceVal] || adherenceVal}`);
+                        }
 
-                        const storageSMap = {
-                            '置於原藥袋': '平時藥品置於原藥袋保存。',
-                            '藥盒': '平時藥品分裝於藥盒使用，已提醒核對藥盒內需停用藥品外觀。',
-                            '未整理混和一袋': '藥品未整理混合置於一袋，已提醒依「病人術前用藥評估建議單」藥品外觀圖卡逐一辨識需停用之品項。'
-                        };
-                        sLines.push(`・藥品儲存方式：${storageSMap[storageVal] || storageVal}`);
+                        if (storageVal) {
+                            const storageSMap = {
+                                '置於原藥袋': '平時藥品置於原藥袋保存。',
+                                '藥盒': '平時藥品分裝於藥盒使用，已提醒核對藥盒內需停用藥品外觀。',
+                                '未整理混和一袋': '藥品未整理混合置於一袋，已提醒依「病人術前用藥評估建議單」藥品外觀圖卡逐一辨識需停用之品項。'
+                            };
+                            sLines.push(`・藥品儲存方式：${storageSMap[storageVal] || storageVal}`);
+                        }
 
                         if (isHasAllergy || allergyDetail) {
                             sLines.push(`・過敏史：有藥物／食物過敏史（${allergyDetail || '待補述過敏原與反應'}）。`);
                         } else if (isNkda) {
                             sLines.push('・過敏史：病人／家屬自述無已知藥物或食物過敏史（NKDA）。');
-                        } else {
-                            sLines.push('・過敏史：待確認。');
                         }
 
                         if (habits.length > 0) {
                             sLines.push(`・社會史（菸／酒／檳榔）：有${habits.join('、')}史；已衛教術前戒除有助降低麻醉與傷口癒合併發症風險。`);
                         } else if (isSocNone) {
                             sLines.push('・社會史（菸／酒／檳榔）：回覆無抽菸、喝酒及嚼食檳榔習慣。');
-                        } else {
-                            sLines.push('・社會史（菸／酒／檳榔）：待詢問。');
                         }
 
                         if (isHasOtc) {
                             sLines.push('・保健品／中草藥／成藥：病人自述有併用保健食品、中草藥或成藥（如銀杏、魚油、人參、大蒜精、NSAIDs 等），已進一步確認品項並納入停藥評估。');
                         } else if (isNoOtc) {
                             sLines.push('・保健品／中草藥／成藥：經詢問病人／家屬回覆未併用銀杏、魚油、人參、大蒜精、活血中藥或自購消炎止痛藥。');
-                        } else {
-                            sLines.push('・保健品／中草藥／成藥：待向病人／家屬確認是否併用銀杏、魚油、中草藥或成藥。');
                         }
                         const sTa = document.getElementById('soap-s');
                         if (sTa) sTa.value = sLines.join('\n');
@@ -4291,7 +4357,7 @@
                         if (oTa) oTa.value = oLines.join('\n');
                     }
 
-                    // 自動組裝 A（藥師評估：與 S 連動，未填手術名稱時文句亦保持自然通順）
+                    // 自動組裝 A（藥師評估：僅納入實際勾選之諮詢項目，並依藥理分類精準呈現需調整用藥類別）
                     if (!state.soapDirty.a) {
                         const riskSentence = state.surgicalRisk === 'high' ? '屬高出血風險手術' : '屬中低出血風險手術';
                         const procClause = pt.procedure
@@ -4304,28 +4370,78 @@
                             '常未按時服藥': '服藥順從性欠佳',
                             '自行調整藥物': '平時有自行調整藥物情形'
                         };
-                        const adhereTxt = adhereAMap[adherenceVal] || '服藥順從性佳';
+                        const adhereTxt = adherenceVal ? (adhereAMap[adherenceVal] || adherenceVal) : '';
 
-                        let otcTxt = '';
-                        if (isHasOtc) {
-                            otcTxt = '，惟自述有併用保健品／中草藥／成藥（需一併納入術前停藥考量）';
+                        let consultClause = '';
+                        if (adhereTxt && isNoOtc) {
+                            consultClause = `，經評估${adhereTxt}且無併用具活血或抗血小板作用之保健品／中草藥／自購 NSAIDs`;
+                        } else if (adhereTxt && isHasOtc) {
+                            consultClause = `，經評估${adhereTxt}，惟自述有併用保健品／中草藥／成藥（需一併納入術前停藥考量）`;
+                        } else if (adhereTxt) {
+                            consultClause = `，經評估${adhereTxt}`;
                         } else if (isNoOtc) {
-                            otcTxt = '且無併用具活血或抗血小板作用之保健品／中草藥／自購 NSAIDs';
-                        } else {
-                            otcTxt = '（保健品／中草藥／自購 NSAIDs 使用情形待確認）';
+                            consultClause = '，經詢問無併用具活血或抗血小板作用之保健品／中草藥／自購 NSAIDs';
+                        } else if (isHasOtc) {
+                            consultClause = '，自述有併用保健品／中草藥／成藥（需一併納入術前停藥考量）';
                         }
 
-                        const allClasses = medList.map(m => `${m.pharmClass} ${m.genericName}`.toLowerCase()).join(' | ');
-                        const hasAntithromb = /doac|rivaroxaban|apixaban|edoxaban|dabigatran|vka|warfarin|p2y12|抗血小板|clopidogrel|ticagrelor|prasugrel|ticlopidine|aspirin|cilostazol|dipyridamole|lmwh|enoxaparin|ufh|heparin/.test(allClasses);
-                        const hasOtherStop = stopItems.concat(samedayItems).some(({ m }) => !/doac|rivaroxaban|apixaban|edoxaban|dabigatran|vka|warfarin|p2y12|抗血小板|clopidogrel|ticagrelor|prasugrel|ticlopidine|aspirin|cilostazol|dipyridamole|lmwh|enoxaparin|ufh|heparin/i.test(`${m.pharmClass} ${m.genericName}`));
+                        const antiThrombRx = /doac|rivaroxaban|apixaban|edoxaban|dabigatran|vka|warfarin|p2y12|抗血小板|clopidogrel|ticagrelor|prasugrel|ticlopidine|aspirin|cilostazol|dipyridamole|lmwh|enoxaparin|ufh|heparin|fondaparinux|pentoxifylline/i;
+                        const hasAntithromb = medList.some(m => antiThrombRx.test(`${m.pharmClass} ${m.genericName}`));
+
+                        // 依藥理分類精準彙整「非抗血栓之需術前調整用藥」
+                        const catOrder = [
+                            { key: 'dm', label: '降血糖用藥', rx: /sglt2|glp-1|biguanide|metformin|dpp-4|sulfonylurea|glinide|tzd|glucosidase|胰島素|insulin|empagliflozin|dapagliflozin|canagliflozin|ertugliflozin|semaglutide|liraglutide|dulaglutide|tirzepatide/i },
+                            { key: 'bp', label: '降血壓用藥', rx: /acei|arb|arni|sartan|pril|sacubitril/i },
+                            { key: 'diuretic', label: '利尿劑', rx: /diuretic|利尿|furosemide|bumetanide|hydrochlorothiazide|indapamide|spironolactone|trichlormethiazide/i },
+                            { key: 'nsaid', label: '消炎止痛藥', rx: /nsaid|cox-2|ibuprofen|naproxen|diclofenac|celecoxib|etoricoxib|meloxicam|ketorolac|indomethacin|piroxicam|mefenamic|aceclofenac|flurbiprofen/i },
+                            { key: 'herb', label: '具活血／抗血小板作用之保健品或中草藥', rx: /銀杏|ginkgo|魚油|人參|大蒜|活血|中藥|納豆|紅麴/i }
+                        ];
+                        const catBuckets = new Map();
+                        const otherTags = new Set();
+
+                        stopItems.concat(samedayItems).forEach(({ m }) => {
+                            const sig = `${m.pharmClass} ${m.genericName}`.trim();
+                            if (antiThrombRx.test(sig)) return;
+                            const rawCls = String(m.pharmClass || '').trim();
+                            let matched = false;
+                            for (const c of catOrder) {
+                                if (c.rx.test(sig)) {
+                                    if (!catBuckets.has(c.key)) catBuckets.set(c.key, { label: c.label, tags: new Set() });
+                                    if (rawCls && rawCls !== c.label) catBuckets.get(c.key).tags.add(rawCls);
+                                    matched = true;
+                                    break;
+                                }
+                            }
+                            if (!matched) {
+                                otherTags.add(rawCls || m.genericName || m.brandName || '其他用藥');
+                            }
+                        });
+
+                        const otherPhrases = [];
+                        catOrder.forEach(c => {
+                            if (!catBuckets.has(c.key)) return;
+                            const b = catBuckets.get(c.key);
+                            const tags = Array.from(b.tags);
+                            otherPhrases.push(tags.length > 0 ? `${b.label}（${tags.join('、')}）` : b.label);
+                        });
+                        if (otherTags.size > 0) {
+                            otherPhrases.push(`其他用藥（${Array.from(otherTags).join('、')}）`);
+                        }
+
+                        const formatListZh = (arr) => {
+                            if (arr.length === 0) return '';
+                            if (arr.length === 1) return arr[0];
+                            return `${arr.slice(0, -1).join('、')}及${arr[arr.length - 1]}`;
+                        };
+                        const otherSummary = formatListZh(otherPhrases);
 
                         let riskSourceTxt = '';
-                        if (hasAntithromb && hasOtherStop) {
-                            riskSourceTxt = '目前術前出血風險主要來自處方抗血栓藥物，另合併需術前調整之代謝／血壓用藥，建議依腎功能與手術出血風險進行停藥調整。';
+                        if (hasAntithromb && otherSummary) {
+                            riskSourceTxt = `目前術前出血風險主要來自處方抗血栓藥物，另合併需術前調整之${otherSummary}，建議依腎功能與手術出血風險進行停藥調整。`;
                         } else if (hasAntithromb) {
                             riskSourceTxt = '目前術前出血風險主要來自處方抗血栓藥物，建議依腎功能與手術出血風險進行停藥調整。';
-                        } else if (hasOtherStop) {
-                            riskSourceTxt = '目前無處方抗血栓藥物，惟合併需術前暫停或調整之用藥，建議依腎功能與手術出血風險進行停藥調整。';
+                        } else if (otherSummary) {
+                            riskSourceTxt = `目前無處方抗血栓藥物，惟合併需術前調整之${otherSummary}，建議依腎功能與手術出血風險進行停藥調整。`;
                         } else {
                             riskSourceTxt = '目前評估之處方用藥中無需提前停用之抗血栓或高風險藥物，建議依臨床狀況與手術出血風險評估調整。';
                         }
@@ -4342,7 +4458,7 @@
                         }
                         const extraStr = extraNotes.length > 0 ? `${extraNotes.join('；')}。` : '';
 
-                        const aText = `${procClause}，經評估${adhereTxt}${otcTxt}，${riskSourceTxt}${extraStr}`;
+                        const aText = `${procClause}${consultClause}，${riskSourceTxt}${extraStr}`;
                         const aTa = document.getElementById('soap-a');
                         if (aTa) aTa.value = aText;
                     }
