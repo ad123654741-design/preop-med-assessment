@@ -769,8 +769,8 @@
                         <button onclick="app.sortByPriority()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 transition-colors" title="依停藥天數由長到短排序">
                             <i class="ph ph-sort-descending text-sm text-clinical-600"></i> 依急迫度排序
                         </button>
-                        <button onclick="app.sortByBrand()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 transition-colors">
-                            <i id="sort-brand-icon" class="ph ph-sort-ascending text-sm text-slate-500"></i> 商品名
+                        <button onclick="app.sortByRemDays()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 transition-colors" title="依餘藥天數排序（點擊可切換由多到少／由少到多）">
+                            <i id="sort-remdays-icon" class="ph ph-sort-descending text-sm text-emerald-600"></i> 依餘藥天數排序
                         </button>
                     </div>
 
@@ -1298,6 +1298,7 @@
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="pharmclass" onchange="app.updatePrintView()" class="accent-clinical-600"> 藥理分類</label>
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="usage" onchange="app.updatePrintView()" class="accent-clinical-600"> 用法用量</label>
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="appearance" onchange="app.updatePrintView()" class="accent-clinical-600"> 外觀描述</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="remdays" onchange="app.updatePrintView()" class="accent-clinical-600"> 餘藥天數</label>
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked value="stopmed" onchange="app.updatePrintView()" class="accent-clinical-600"> 停藥建議</label>
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="resume" onchange="app.updatePrintView()" class="accent-clinical-600"> 復藥時機</label>
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="nhicode" onchange="app.updatePrintView()" class="accent-clinical-600"> 健保碼</label>
@@ -1641,7 +1642,7 @@
                 onlyStopFilter: false,
                 isImageMode: false,
                 listSearch: '',
-                brandSortAsc: true,
+                remDaysSortDesc: true,
                 selectedIds: new Set(),
 
                 // UI 導覽狀態
@@ -4122,18 +4123,30 @@
                     utils.toast('已依停藥急迫度排序（停藥天數長者置頂）');
                 },
 
-                sortByBrand: () => {
-                    const asc = state.brandSortAsc;
+                sortByRemDays: () => {
+                    const desc = state.remDaysSortDesc;
+                    const parseRem = (m) => {
+                        const s = String(m.remainingDays ?? '').trim();
+                        if (!s) return null;
+                        const n = parseFloat(s);
+                        return isNaN(n) ? null : n;
+                    };
                     medList.sort((a, b) => {
-                        const r = String(a.brandName || '').localeCompare(String(b.brandName || ''), 'zh-Hant', { numeric: true, sensitivity: 'base' });
-                        return asc ? r : -r;
+                        const ra = parseRem(a);
+                        const rb = parseRem(b);
+                        if (ra === null && rb === null) return clinical.analyzeMed(b).sortDays - clinical.analyzeMed(a).sortDays;
+                        if (ra === null) return 1;
+                        if (rb === null) return -1;
+                        if (ra !== rb) return desc ? (rb - ra) : (ra - rb);
+                        return clinical.analyzeMed(b).sortDays - clinical.analyzeMed(a).sortDays;
                     });
-                    state.brandSortAsc = !asc;
-                    const icon = document.getElementById('sort-brand-icon');
-                    if (icon) icon.className = `ph ${asc ? 'ph-sort-ascending' : 'ph-sort-descending'} text-sm text-slate-500`;
+                    state.remDaysSortDesc = !desc;
+                    const icon = document.getElementById('sort-remdays-icon');
+                    if (icon) icon.className = `ph ${desc ? 'ph-sort-descending' : 'ph-sort-ascending'} text-sm text-emerald-600`;
                     storage.save();
+                    state.mobileListPage = 1;
                     ui.renderAll();
-                    utils.toast(`已依商品名${asc ? 'A→Z' : 'Z→A'}排序`);
+                    utils.toast(`已依餘藥天數${desc ? '由多到少' : '由少到多'}排序`);
                 },
 
                 deleteRow: (id) => {
@@ -4750,7 +4763,7 @@
                         if (sTa) sTa.value = sLines.join('\n');
                     }
 
-                    // 自動組裝 O（客觀資料：單純保留用藥明細，不含中文名與藥理分類）
+                    // 自動組裝 O（客觀資料：單純保留用藥明細，有餘藥則附註「餘?天」，無餘藥不呈現）
                     if (!state.soapDirty.o) {
                         const oLines = [];
                         if (medList.length === 0) {
@@ -4760,6 +4773,11 @@
                                 const parts = [m.brandName || m.genericName || '未命名藥品'];
                                 if (m.genericName) parts.push(`成分: ${m.genericName}`);
                                 if (m.usage) parts.push(`用法: ${m.usage}`);
+                                const remStr = String(m.remainingDays ?? '').trim();
+                                const remNum = parseFloat(remStr);
+                                if (remStr !== '' && !isNaN(remNum) && remNum > 0) {
+                                    parts.push(`餘${remStr}天`);
+                                }
                                 oLines.push(`${i + 1}. ${parts.join('｜')}`);
                             });
                         }
@@ -5012,6 +5030,7 @@
                     if (cols.pharmclass) headCols.push('<th class="border border-slate-400 py-1.5 px-2 text-left">藥理分類</th>');
                     if (cols.usage) headCols.push('<th class="border border-slate-400 py-1.5 px-2 text-left">用法用量</th>');
                     if (cols.appearance) headCols.push('<th class="border border-slate-400 py-1.5 px-2 text-left">外觀描述</th>');
+                    if (cols.remdays) headCols.push('<th class="border border-slate-400 py-1.5 px-2 text-center w-16">餘藥天數</th>');
                     if (cols.stopmed) headCols.push('<th class="border border-slate-400 py-1.5 px-2 text-left">停藥建議</th>');
                     if (cols.resume) headCols.push('<th class="border border-slate-400 py-1.5 px-2 text-left">復藥時機 / 說明</th>');
                     if (cols.nhicode) headCols.push('<th class="border border-slate-400 py-1.5 px-2 text-left">健保碼</th>');
@@ -5045,6 +5064,10 @@
                         if (cols.pharmclass) cells.push(`<td class="border border-slate-400 py-1.5 px-2 align-middle">${utils.esc(m.pharmClass)}</td>`);
                         if (cols.usage) cells.push(`<td class="border border-slate-400 py-1.5 px-2 align-middle">${utils.esc(m.usage)}</td>`);
                         if (cols.appearance) cells.push(`<td class="border border-slate-400 py-1.5 px-2 align-middle">${utils.esc(m.appearance)}</td>`);
+                        if (cols.remdays) {
+                            const rv = String(m.remainingDays ?? '').trim();
+                            cells.push(`<td class="border border-slate-400 py-1.5 px-2 text-center font-mono align-middle">${utils.esc(rv !== '' ? `${rv} 天` : '—')}</td>`);
+                        }
                         if (cols.stopmed) cells.push(`<td class="border border-slate-400 py-1.5 px-2 align-middle ${info.level === 'stop' ? 'font-bold text-rose-700' : info.level === 'sameday' ? 'font-bold text-amber-800' : ''}">${stopParts.join('')}</td>`);
                         if (cols.resume) cells.push(`<td class="border border-slate-400 py-1.5 px-2 align-middle">${utils.esc(m.resumeAdvice).replace(/\n/g, '<br>')}</td>`);
                         if (cols.nhicode) cells.push(`<td class="border border-slate-400 py-1.5 px-2 font-mono align-middle">${utils.esc(m.nhiCode)}</td>`);
