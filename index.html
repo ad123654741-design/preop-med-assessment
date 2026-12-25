@@ -572,37 +572,57 @@
                         <div id="mobile-lookup-pager" class="shrink-0 flex items-center justify-between pt-1.5 border-t border-slate-100 text-xs"></div>
                     </div>
 
-                    <!-- Sub 1-C：手動新增（一頁式表單，零捲軸） -->
-                    <div id="m-sub-manual" class="hidden flex-1 min-h-0 flex-col bg-white rounded-2xl border border-slate-200 shadow-card p-3 gap-2.5 overflow-hidden">
+                    <!-- Sub 1-C：手動新增（含雲端候選檢索雙重核對，零外層捲軸） -->
+                    <div id="m-sub-manual" class="hidden flex-1 min-h-0 flex-col bg-white rounded-2xl border border-slate-200 shadow-card p-3 gap-2 overflow-hidden">
                         <div class="flex items-center justify-between shrink-0">
-                            <span class="text-xs font-bold text-slate-700">手動輸入單筆藥品</span>
-                            <span class="text-[11px] text-slate-400">輸入學名或健保碼即自動比對</span>
+                            <span class="text-xs font-bold text-slate-700">手動新增／雲端檢索</span>
+                            <span class="text-[10.5px] text-slate-400">輸入關鍵字後請核對中文名點選</span>
                         </div>
 
-                        <div class="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
-                            <div class="space-y-2">
+                        <div class="space-y-1.5 shrink-0">
+                            <div class="grid grid-cols-2 gap-1.5">
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">商品名（英文或中文）</label>
-                                    <input type="text" id="m-add-brand" class="field-control px-3 py-2 text-xs" placeholder="例如：Plavix 75mg、保栓通">
+                                    <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">商品名（英／中文）</label>
+                                    <input type="text" id="m-add-brand" oninput="app.onManualInput('mobile')" class="field-control px-2.5 py-1.5 text-xs" placeholder="如 Jardiance、保栓通">
                                 </div>
-                                <div class="relative">
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">學名 / 成分 <span class="text-clinical-600 font-normal">（自動提示）</span></label>
-                                    <input type="text" id="m-add-generic" list="preop-ingredient-datalist" class="field-control px-3 py-2 text-xs" placeholder="例如：Clopidogrel、Rivaroxaban">
-                                </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">健保碼（選填）</label>
-                                        <input type="text" id="m-add-nhi" class="field-control px-3 py-2 text-xs font-mono uppercase" placeholder="如 BC22932100">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">用法用量（選填）</label>
-                                        <input type="text" id="m-add-usage" class="field-control px-3 py-2 text-xs" placeholder="如 1 TAB QD">
-                                    </div>
+                                <div>
+                                    <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">學名 / 成分</label>
+                                    <input type="text" id="m-add-generic" list="preop-ingredient-datalist" oninput="app.onManualInput('mobile')" class="field-control px-2.5 py-1.5 text-xs" placeholder="如 Empagliflozin">
                                 </div>
                             </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div>
+                                    <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">健保碼（選填）</label>
+                                    <input type="text" id="m-add-nhi" oninput="app.onManualInput('mobile')" class="field-control px-2.5 py-1.5 text-xs font-mono uppercase" placeholder="如 BC26405100">
+                                </div>
+                                <div>
+                                    <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">用法用量（選填）</label>
+                                    <input type="text" id="m-add-usage" class="field-control px-2.5 py-1.5 text-xs" placeholder="如 1 TAB QD">
+                                </div>
+                            </div>
+                        </div>
 
-                            <button onclick="app.submitManualAdd('mobile')" class="w-full py-2.5 rounded-xl bg-clinical-600 active:bg-clinical-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shrink-0">
-                                <i class="ph ph-plus-circle text-base"></i> 加入評估清單並立即比對
+                        <!-- 雲端候選清單區（內部滑動，外層零捲軸） -->
+                        <div id="m-add-candidates-wrap" class="flex-1 min-h-0 flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+                            <div id="m-add-candidates-header" class="px-2.5 py-1.5 border-b border-slate-200 bg-slate-100/80 flex items-center justify-between text-[10.5px] font-bold text-slate-600 shrink-0">
+                                <span>雲端資料庫候選比對</span>
+                                <span id="m-add-candidates-count" class="text-slate-400 font-normal">輸入 2 字以上即時檢索</span>
+                            </div>
+                            <div id="m-add-candidates-guard" class="hidden px-2.5 py-1.5 bg-amber-50 border-b border-amber-200 text-[10.5px] text-amber-900 font-semibold shrink-0"></div>
+                            <div id="m-add-candidates-list" class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-1.5 space-y-1.5">
+                                <div class="h-full flex flex-col items-center justify-center text-center text-[11px] text-slate-400 px-3 py-4">
+                                    <i class="ph ph-magnifying-glass text-xl mb-1"></i>
+                                    <span>輸入商品名、學名或健保碼，系統將列出符合品項與中文品名供雙重核對</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="shrink-0 flex items-center gap-1.5">
+                            <button id="m-add-force-btn" onclick="app.submitManualAdd('mobile', true)" class="hidden px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 active:bg-amber-100 text-amber-900 text-[11px] font-bold shrink-0">
+                                僅依手填加入
+                            </button>
+                            <button onclick="app.submitManualAdd('mobile', false)" class="flex-1 py-2 rounded-xl bg-clinical-600 active:bg-clinical-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                                <i class="ph ph-plus-circle text-base"></i> 加入評估清單並比對
                             </button>
                         </div>
                     </div>
@@ -1020,36 +1040,56 @@
         </div>
     </div>
 
-    <!-- 3. 電腦版手動新增視窗 -->
+    <!-- 3. 電腦版手動新增視窗（含後端雲端藥檔候選檢索，呈現中文商品名與劑量供雙重核對） -->
     <div id="add-modal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-[120] hidden items-center justify-center p-4" onclick="if(event.target===this) app.closeModal('add-modal')">
-        <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-sheet overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5"><i class="ph-fill ph-plus-circle text-clinical-600 text-base"></i> 手動新增藥品</h3>
+        <div class="bg-white w-full max-w-xl max-h-[88dvh] rounded-2xl border border-slate-200 shadow-sheet flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5"><i class="ph-fill ph-plus-circle text-clinical-600 text-base"></i> 手動新增藥品</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">輸入商品名、學名或健保碼將即時檢索雲端藥檔，請核對劑量與中文品名後點擊加入</p>
+                </div>
                 <button onclick="app.closeModal('add-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-200/70"><i class="ph ph-x text-base"></i></button>
             </div>
-            <div class="p-4 space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">商品名（英文或中文）</label>
-                    <input type="text" id="d-add-brand" class="field-control px-3 py-2 text-xs" placeholder="例如：Plavix 75mg、保栓通">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">學名 / 成分</label>
-                    <input type="text" id="d-add-generic" list="preop-ingredient-datalist" class="field-control px-3 py-2 text-xs" placeholder="例如：Clopidogrel、Empagliflozin">
+            <div class="p-4 space-y-3 overflow-y-auto desktop-scroll flex-1 min-h-0">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">商品名（英文或中文）</label>
+                        <input type="text" id="d-add-brand" oninput="app.onManualInput('desktop')" class="field-control px-3 py-2 text-xs" placeholder="例如：Jardiance 25mg、保栓通">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">學名 / 成分</label>
+                        <input type="text" id="d-add-generic" list="preop-ingredient-datalist" oninput="app.onManualInput('desktop')" class="field-control px-3 py-2 text-xs" placeholder="例如：Clopidogrel、Empagliflozin">
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">健保碼（選填）</label>
-                        <input type="text" id="d-add-nhi" class="field-control px-3 py-2 text-xs font-mono uppercase" placeholder="例如：BC22932100">
+                        <input type="text" id="d-add-nhi" oninput="app.onManualInput('desktop')" class="field-control px-3 py-2 text-xs font-mono uppercase" placeholder="例如：BC26405100">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">用法用量（選填）</label>
                         <input type="text" id="d-add-usage" class="field-control px-3 py-2 text-xs" placeholder="例如：1 TAB QD">
                     </div>
                 </div>
+
+                <!-- 雲端藥檔候選比對結果區（輸入關鍵字後即時展開） -->
+                <div id="d-add-candidates-wrap" class="hidden rounded-xl border border-slate-200 bg-slate-50/80 overflow-hidden">
+                    <div id="d-add-candidates-header" class="px-3 py-2 border-b border-slate-200 bg-slate-100/80 flex items-center justify-between gap-2 text-[11px]">
+                        <span class="font-bold text-slate-700 flex items-center gap-1.5"><i class="ph-fill ph-database text-clinical-600 text-sm"></i> 雲端藥檔候選清單（請核對中文品名與劑量）</span>
+                        <span id="d-add-candidates-count" class="text-slate-500 font-semibold shrink-0"></span>
+                    </div>
+                    <div id="d-add-candidates-guard" class="hidden px-3 py-2 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-900 font-semibold leading-relaxed"></div>
+                    <div id="d-add-candidates-list" class="max-h-[260px] overflow-y-auto desktop-scroll p-2 space-y-1.5"></div>
+                </div>
             </div>
-            <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
-                <button onclick="app.closeModal('add-modal')" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold">取消</button>
-                <button onclick="app.submitManualAdd('desktop')" class="px-4 py-2 rounded-xl bg-clinical-600 hover:bg-clinical-700 text-white text-xs font-bold">加入並立即比對</button>
+            <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <button id="d-add-force-btn" onclick="app.submitManualAdd('desktop', true)" class="hidden px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1 transition-colors" title="不從雲端自動猜測劑量與圖片，僅依手填內容比對停藥規則">
+                    <i class="ph ph-note-pencil text-sm"></i> 僅依手填文字加入（不自動帶圖）
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button onclick="app.closeModal('add-modal')" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-bold">取消</button>
+                    <button onclick="app.submitManualAdd('desktop', false)" class="px-4 py-2 rounded-xl bg-clinical-600 hover:bg-clinical-700 text-white text-xs font-bold shadow-sm">加入並立即比對</button>
+                </div>
             </div>
         </div>
     </div>
@@ -2039,7 +2079,7 @@
                         const code = utils.normNhi(med.nhiCode);
                         if (code && drugByNhi.has(code)) {
                             rec = drugByNhi.get(code);
-                        } else if ((!med.chBrandName || !med.genericName) && (med.brandName || med.chBrandName)) {
+                        } else if (!med.skipDrugDbGuess && (!med.chBrandName || !med.genericName) && (med.brandName || med.chBrandName)) {
                             const q = String(med.brandName || med.chBrandName).trim().toLowerCase();
                             const firstToken = q.split(/\s+/)[0].replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
                             if (firstToken.length >= 4) {
@@ -3449,17 +3489,221 @@
                     utils.toast(`已加入「${med.brandName}」至評估清單`);
                 },
 
-                // 手動新增
+                // 手動新增（含後端雲端藥檔即時檢索與劑量防呆核對）
+                _manualCandCache: { desktop: [], mobile: [] },
+                searchManualCandidates: (brand, generic, nhi) => {
+                    const bRaw = String(brand || '').trim().toLowerCase();
+                    const gRaw = String(generic || '').trim().toLowerCase();
+                    const nRaw = utils.normNhi(nhi || '');
+                    const hasQuery = bRaw.length >= 2 || gRaw.length >= 2 || nRaw.length >= 3;
+                    if (!hasQuery || !drugDbLoaded) return { hasQuery, total: 0, items: [] };
+
+                    const bTokens = bRaw ? bRaw.split(/\s+/).filter(Boolean) : [];
+                    const gTokens = gRaw ? gRaw.split(/\s+/).filter(Boolean) : [];
+                    const scored = [];
+                    const seenCode = new Set();
+
+                    for (let i = 0; i < drugDbRows.length; i++) {
+                        const r = drugDbRows[i];
+                        const en = r.enBrand.toLowerCase();
+                        const ch = r.chBrand.toLowerCase();
+                        const gen = r.generic.toLowerCase();
+                        const code = r.nhiCode;
+
+                        if (nRaw.length >= 3 && !code.includes(nRaw)) continue;
+
+                        const allHay = `${en} ${ch} ${gen} ${code.toLowerCase()}`;
+                        if (bTokens.length > 0 && !bTokens.every(t => allHay.includes(t))) continue;
+                        if (gTokens.length > 0 && !gTokens.every(t => `${gen} ${en} ${ch}`.includes(t))) continue;
+
+                        const dedupeKey = code || `${en}|${ch}|${gen}`;
+                        if (seenCode.has(dedupeKey)) continue;
+                        seenCode.add(dedupeKey);
+
+                        let score = 0;
+                        if (nRaw && code === nRaw) score += 120;
+                        else if (nRaw && code.startsWith(nRaw)) score += 80;
+
+                        if (bRaw) {
+                            if (en === bRaw || ch === bRaw) score += 90;
+                            else if (en.startsWith(bRaw) || ch.startsWith(bRaw)) score += 65;
+                            else if (en.includes(bRaw) || ch.includes(bRaw)) score += 45;
+                            else if (gen.includes(bRaw)) score += 20;
+                        }
+                        if (gRaw) {
+                            if (gen.startsWith(gRaw)) score += 40;
+                            else if (gen.includes(gRaw)) score += 25;
+                        }
+                        if (r.confidence === '高') score += 8;
+                        else if (r.confidence === '中') score += 4;
+                        if (r.imageUrl) score += 3;
+
+                        scored.push({ rec: r, score });
+                    }
+
+                    scored.sort((a, b) => {
+                        if (b.score !== a.score) return b.score - a.score;
+                        return (a.rec.enBrand || a.rec.chBrand).localeCompare(b.rec.enBrand || b.rec.chBrand, 'zh-Hant', { numeric: true });
+                    });
+
+                    return {
+                        hasQuery: true,
+                        total: scored.length,
+                        items: scored.slice(0, 30).map(s => s.rec)
+                    };
+                },
+
+                renderManualCandidates: (source, guardMsg = '') => {
+                    const p = source === 'mobile' ? 'm-add-' : 'd-add-';
+                    const brand = (document.getElementById(`${p}brand`)?.value || '').trim();
+                    const generic = (document.getElementById(`${p}generic`)?.value || '').trim();
+                    const nhi = (document.getElementById(`${p}nhi`)?.value || '').trim();
+
+                    const wrap = document.getElementById(`${p}candidates-wrap`);
+                    const countEl = document.getElementById(`${p}candidates-count`);
+                    const guardEl = document.getElementById(`${p}candidates-guard`);
+                    const listEl = document.getElementById(`${p}candidates-list`);
+                    const forceBtn = document.getElementById(`${p}force-btn`);
+                    if (!wrap || !listEl) return;
+
+                    if (guardEl) {
+                        if (guardMsg) {
+                            guardEl.textContent = guardMsg;
+                            guardEl.classList.remove('hidden');
+                        } else {
+                            guardEl.textContent = '';
+                            guardEl.classList.add('hidden');
+                        }
+                    }
+                    if (forceBtn) forceBtn.classList.toggle('hidden', !guardMsg);
+
+                    const hasInput = brand.length >= 2 || generic.length >= 2 || utils.normNhi(nhi).length >= 3;
+                    if (!hasInput) {
+                        if (source === 'desktop') wrap.classList.add('hidden');
+                        if (countEl) countEl.textContent = '輸入 2 字以上即時檢索';
+                        if (source === 'mobile') {
+                            listEl.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-[11px] text-slate-400 px-3 py-4"><i class="ph ph-magnifying-glass text-xl mb-1"></i><span>輸入商品名、學名或健保碼，系統將列出符合品項與中文品名供雙重核對</span></div>`;
+                        }
+                        return;
+                    }
+
+                    if (source === 'desktop') wrap.classList.remove('hidden');
+
+                    if (!drugDbLoaded) {
+                        if (countEl) countEl.textContent = '雲端藥檔載入中…';
+                        listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">正在連線 Google 雲端藥檔檢索候選品項…</div>`;
+                        db.loadDrugDb().then(() => api.renderManualCandidates(source, guardMsg)).catch(() => {
+                            if (countEl) countEl.textContent = '載入失敗';
+                            listEl.innerHTML = `<div class="py-5 text-center text-xs text-rose-500">雲端藥檔暫時無法連線，仍可直接手填加入</div>`;
+                        });
+                        return;
+                    }
+
+                    const res = api.searchManualCandidates(brand, generic, nhi);
+                    if (countEl) {
+                        countEl.textContent = res.total === 0
+                            ? '查無雲端相符品項'
+                            : (res.total > res.items.length ? `顯示前 ${res.items.length} / ${res.total} 筆（可加輸劑量縮小範圍）` : `找到 ${res.total} 筆符合品項`);
+                    }
+
+                    if (res.total === 0) {
+                        listEl.innerHTML = `<div class="py-5 text-center text-xs text-slate-500">雲端藥檔查無完全符合品項，您可直接點下方「加入並立即比對」依手填學名評估。</div>`;
+                        return;
+                    }
+
+                    const isMob = source === 'mobile';
+                    api._manualCandCache[source] = res.items;
+                    listEl.innerHTML = res.items.map((rec, idx) => {
+                        const canShowImg = (rec.confidence === '高' || rec.confidence === '中') && rec.imageUrl;
+                        const thumbHtml = canShowImg
+                            ? `<div class="${isMob ? 'w-10 h-10' : 'w-11 h-11'} rounded-lg border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0">
+                                   <img src="${utils.esc(utils.getThumbUrl(rec.imageUrl, 120))}" data-orig-src="${utils.esc(rec.imageUrl)}" onerror="app.onImgError(this)" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain p-0.5" alt="">
+                               </div>`
+                            : `<div class="${isMob ? 'w-10 h-10' : 'w-11 h-11'} rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-300 flex items-center justify-center shrink-0">
+                                   <i class="ph ph-pill text-lg"></i>
+                               </div>`;
+
+                        const chTitle = rec.chBrand || '（無中文商品名）';
+                        const enTitle = rec.enBrand || rec.generic || rec.nhiCode;
+                        return `
+                        <div class="bg-white rounded-xl border border-slate-200 hover:border-clinical-400 transition-colors p-2 flex items-center gap-2.5 shadow-sm">
+                            ${thumbHtml}
+                            <div class="flex-1 min-w-0">
+                                <div class="text-xs font-bold text-slate-900 leading-snug break-words">${utils.esc(enTitle)}</div>
+                                <div class="text-[11.5px] font-bold text-blue-700 leading-snug break-words mt-0.5">${utils.esc(chTitle)}</div>
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[10.5px] text-slate-500">
+                                    ${rec.generic ? `<span class="truncate max-w-full">成分：${utils.esc(rec.generic)}</span>` : ''}
+                                    ${rec.nhiCode ? `<span class="px-1.5 py-0 rounded bg-slate-100 border border-slate-200 font-mono text-[10px] text-slate-600">${utils.esc(rec.nhiCode)}</span>` : ''}
+                                </div>
+                                ${rec.appearance ? `<div class="text-[10.5px] text-slate-500 truncate mt-0.5">外觀：${utils.esc(utils.formatAppearance(rec.appearance))}</div>` : ''}
+                            </div>
+                            <button type="button" onclick="app.selectManualCandidate('${source}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-clinical-600 hover:bg-clinical-700 active:bg-clinical-800 text-white text-[11px] font-bold shrink-0 flex items-center gap-1 shadow-sm">
+                                <i class="ph ph-plus"></i> 選擇加入
+                            </button>
+                        </div>`;
+                    }).join('');
+                },
+
+                onManualInput: utils.debounce((source) => {
+                    api.renderManualCandidates(source, '');
+                }, 140),
+
+                selectManualCandidate: async (source, idx) => {
+                    const rec = (api._manualCandCache[source] || [])[idx];
+                    if (!rec) {
+                        utils.toast('找不到該筆候選藥品資料', 'error');
+                        return;
+                    }
+                    const p = source === 'mobile' ? 'm-add-' : 'd-add-';
+                    const usage = (document.getElementById(`${p}usage`)?.value || '').trim();
+                    const allowImg = rec.confidence === '高' || rec.confidence === '中';
+
+                    const med = {
+                        id: utils.id(),
+                        brandName: rec.enBrand || rec.chBrand || rec.generic || rec.nhiCode,
+                        chBrandName: rec.chBrand || '',
+                        genericName: rec.generic || '',
+                        pharmClass: '',
+                        usage,
+                        appearance: allowImg ? utils.formatAppearance(rec.appearance) : '',
+                        imageUrl: allowImg ? (rec.imageUrl || '') : '',
+                        stopAdvice: '',
+                        resumeAdvice: '',
+                        nhiCode: rec.nhiCode || '',
+                        note: ''
+                    };
+
+                    if (!preopDbLoaded) { try { await db.loadPreop(); } catch {} }
+                    clinical.matchSingleMed(med);
+
+                    medList.unshift(med);
+                    storage.save();
+                    state.mobileListPage = 1;
+                    ui.renderAll();
+
+                    ['brand', 'generic', 'nhi', 'usage'].forEach(f => {
+                        const el = document.getElementById(`${p}${f}`);
+                        if (el) el.value = '';
+                    });
+                    api.renderManualCandidates(source, '');
+
+                    if (source === 'desktop') api.closeModal('add-modal');
+                    else api.setMobileTab('list');
+                    utils.toast(`已核對加入：${med.chBrandName || med.brandName}`);
+                },
+
                 openAddModal: () => {
                     ['d-add-brand', 'd-add-generic', 'd-add-nhi', 'd-add-usage'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) el.value = '';
                     });
+                    api.renderManualCandidates('desktop', '');
                     api.openModal('add-modal');
+                    if (!drugDbLoaded) db.loadDrugDb().catch(() => {});
                     setTimeout(() => document.getElementById('d-add-brand')?.focus(), 50);
                 },
 
-                submitManualAdd: async (source) => {
+                submitManualAdd: async (source, forceManualOnly = false) => {
                     const p = source === 'mobile' ? 'm-add-' : 'd-add-';
                     const brandName = (document.getElementById(`${p}brand`)?.value || '').trim();
                     const genericName = (document.getElementById(`${p}generic`)?.value || '').trim();
@@ -3469,6 +3713,26 @@
                     if (!brandName && !genericName && !nhiCode) {
                         utils.toast('請至少輸入商品名、學名或健保碼其中一項', 'warn');
                         return;
+                    }
+
+                    if (!preopDbLoaded) { try { await db.loadPreop(); } catch {} }
+                    if (!drugDbLoaded) {
+                        utils.toast('正在連線雲端藥檔檢索候選品項…', 'info');
+                        try { await db.loadDrugDb(); } catch {}
+                    }
+
+                    // 劑量與同名防呆：未填確切健保碼且非強制手填時，若雲端藥檔找到符合候選，要求使用者核對中文品名後點選加入
+                    const hasExactNhi = !!(nhiCode && drugByNhi.has(nhiCode));
+                    if (!forceManualOnly && !hasExactNhi && drugDbLoaded) {
+                        const cand = api.searchManualCandidates(brandName, genericName, nhiCode);
+                        if (cand.total > 0) {
+                            const msg = cand.total > 1
+                                ? `雲端藥檔找到 ${cand.total} 筆符合品項（可能含不同劑量或廠牌），為避免帶錯劑量與藥品圖片，請核對下方「中文商品名」後直接點選「選擇加入」；若皆非所需品項，可改點「僅依手填文字加入」。`
+                                : `雲端藥檔找到 1 筆相符品項，請核對下方「中文商品名」與劑量無誤後點選「選擇加入」；若非此品項，可改點「僅依手填文字加入」。`;
+                            api.renderManualCandidates(source, msg);
+                            utils.toast('請先從候選清單核對中文商品名與劑量後點選加入', 'warn');
+                            return;
+                        }
                     }
 
                     const med = {
@@ -3483,11 +3747,10 @@
                         stopAdvice: '',
                         resumeAdvice: '',
                         nhiCode,
-                        note: ''
+                        note: '',
+                        skipDrugDbGuess: forceManualOnly || !hasExactNhi
                     };
 
-                    if (!preopDbLoaded) { try { await db.loadPreop(); } catch {} }
-                    if ((nhiCode || !genericName) && !drugDbLoaded) { try { await db.loadDrugDb(); } catch {} }
                     clinical.matchSingleMed(med);
 
                     medList.unshift(med);
@@ -3499,10 +3762,11 @@
                         const el = document.getElementById(`${p}${f}`);
                         if (el) el.value = '';
                     });
+                    api.renderManualCandidates(source, '');
 
                     if (source === 'desktop') api.closeModal('add-modal');
                     else api.setMobileTab('list');
-                    utils.toast(`已新增並完成比對：${med.brandName}`);
+                    utils.toast(forceManualOnly ? `已依手填資料新增（未自動帶圖）：${med.brandName}` : `已新增並完成比對：${med.brandName}`);
                 },
 
                 // 圖片模式切換與燈箱檢視
