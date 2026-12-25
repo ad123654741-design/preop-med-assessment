@@ -491,9 +491,6 @@
                     <button onclick="app.parseAndAdd('desktop')" class="px-3.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-sm transition-colors">
                         <i class="ph ph-magic-wand text-sm"></i> 解析並比對
                     </button>
-                    <button onclick="app.openModal('lookup-modal')" class="px-3 py-1.5 rounded-lg bg-clinical-50 hover:bg-clinical-100 text-clinical-800 border border-clinical-200 text-xs font-bold shrink-0 flex items-center gap-1.5 transition-colors">
-                        <i class="ph ph-lightning text-sm"></i> 快速加入
-                    </button>
                     <button onclick="app.openAddModal()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold shrink-0 flex items-center gap-1 transition-colors">
                         <i class="ph ph-plus text-sm"></i> 手動新增
                     </button>
@@ -509,10 +506,9 @@
 
                 <!-- Mobile Tab 1：匯入與快搜 -->
                 <div id="m-tab-import" class="m-tab-panel flex-1 min-h-0 flex flex-col p-3 gap-2.5 overflow-hidden">
-                    <!-- 子功能三切換 -->
-                    <div class="grid grid-cols-3 bg-slate-200/80 p-1 rounded-xl border border-slate-200 shrink-0">
+                    <!-- 子功能雙切換 -->
+                    <div class="grid grid-cols-2 bg-slate-200/80 p-1 rounded-xl border border-slate-200 shrink-0">
                         <button onclick="app.setMobileImportSub('paste')" data-msub="paste" class="py-1.5 text-xs font-bold rounded-lg bg-white text-clinical-700 shadow-sm transition-all">貼上藥歷</button>
-                        <button onclick="app.setMobileImportSub('lookup')" data-msub="lookup" class="py-1.5 text-xs font-semibold rounded-lg text-slate-600 transition-all">快速加入</button>
                         <button onclick="app.setMobileImportSub('manual')" data-msub="manual" class="py-1.5 text-xs font-semibold rounded-lg text-slate-600 transition-all">手動新增</button>
                     </div>
 
@@ -840,13 +836,13 @@
                             <i class="ph ph-clipboard-text text-3xl"></i>
                         </div>
                         <h3 class="text-base font-bold text-slate-700 mb-1">尚未加入任何評估藥品</h3>
-                        <p class="text-xs text-slate-500 max-w-md leading-relaxed mb-5">請從上方貼上「健保雲端藥歷」或「UD 處方」直接解析，也可以點選「快速加入」單筆查詢停藥天數，或點下方先體驗範例資料。</p>
+                        <p class="text-xs text-slate-500 max-w-md leading-relaxed mb-5">請從上方貼上「健保雲端藥歷」或「UD 處方」直接解析，也可以點選「手動新增」檢索加入單筆藥品，或點下方先體驗範例資料。</p>
                         <div class="flex items-center gap-2.5">
                             <button onclick="app.loadDemoData('desktop', true)" class="px-4 py-2 rounded-xl bg-clinical-600 hover:bg-clinical-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors">
                                 <i class="ph ph-sparkle text-sm"></i> 帶入範例並立即評估
                             </button>
-                            <button onclick="app.openModal('lookup-modal')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold flex items-center gap-1.5 transition-colors">
-                                <i class="ph ph-lightning text-sm"></i> 快速加入藥品
+                            <button onclick="app.openAddModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                                <i class="ph ph-plus text-sm"></i> 手動新增藥品
                             </button>
                         </div>
                     </div>
@@ -1321,7 +1317,7 @@
                     <div class="space-y-2 text-xs text-slate-700">
                         <!-- 列 1：服藥順從性 -->
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">服藥順從性</span>
+                            <span class="sm:w-32 shrink-0 font-bold text-slate-800">服藥順從性</span>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="按時服藥" onchange="app.onSoapCheckChange('adherence')" class="accent-slate-900"> 按時服藥</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-adherence" value="偶爾未按時服藥" onchange="app.onSoapCheckChange('adherence')" class="accent-amber-600"> 偶爾未按時服藥</label>
@@ -1332,7 +1328,7 @@
 
                         <!-- 列 2：藥品儲存方式 -->
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">藥品儲存方式</span>
+                            <span class="sm:w-32 shrink-0 font-bold text-slate-800">藥品儲存方式</span>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-storage" value="置於原藥袋" onchange="app.onSoapCheckChange('storage')" class="accent-slate-900"> 置於原藥袋</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="radio" name="soap-storage" value="藥盒" onchange="app.onSoapCheckChange('storage')" class="accent-slate-900"> 藥盒</label>
@@ -1340,18 +1336,18 @@
                             </div>
                         </div>
 
-                        <!-- 列 3：保健品／中草藥／成藥 -->
+                        <!-- 列 3：保健品／中藥／自費藥 -->
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">保健品／成藥</span>
+                            <span class="sm:w-32 shrink-0 font-bold text-slate-800">保健品／中藥／自費藥</span>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-no-otc" onchange="app.onSoapCheckChange('no-otc')" class="accent-slate-900"> 回覆未併用保健品／中草藥／成藥</label>
-                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-has-otc" onchange="app.onSoapCheckChange('has-otc')" class="accent-amber-600"> 有併用保健品／中草藥（需留意停用）</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-no-otc" onchange="app.onSoapCheckChange('no-otc')" class="accent-slate-900"> 回覆未併用保健品／中藥／自費藥</label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-has-otc" onchange="app.onSoapCheckChange('has-otc')" class="accent-amber-600"> 有併用保健品／中藥／自費藥（需留意停用）</label>
                             </div>
                         </div>
 
                         <!-- 列 4：過敏史 -->
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">過敏史</span>
+                            <span class="sm:w-32 shrink-0 font-bold text-slate-800">過敏史</span>
                             <div class="flex flex-wrap items-center gap-1.5 flex-1">
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-nkda" onchange="app.onSoapCheckChange('nkda')" class="accent-slate-900"> 無已知過敏 (NKDA)</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-has-allergy" onchange="app.onSoapCheckChange('has-allergy')" class="accent-rose-600"> 有過敏史</label>
@@ -1361,7 +1357,7 @@
 
                         <!-- 列 5：社會史 -->
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-                            <span class="sm:w-24 shrink-0 font-bold text-slate-800">社會史</span>
+                            <span class="sm:w-32 shrink-0 font-bold text-slate-800">社會史</span>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-social-none" onchange="app.onSoapCheckChange('social-none')" class="accent-slate-900"> 無菸酒檳榔</label>
                                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 cursor-pointer font-medium"><input type="checkbox" id="chk-smoke" onchange="app.onSoapCheckChange('social-habit')" class="accent-amber-600"> 抽菸</label>
@@ -1491,7 +1487,7 @@
                 <div class="pt-3 border-t-2 border-slate-900 flex flex-wrap justify-between items-center gap-3 text-xs text-slate-900">
                     <div class="flex flex-wrap items-center gap-x-8 gap-y-2">
                         <div>評估藥師：<span id="soap-pharmacist-print" class="font-bold border-b border-slate-900 px-2 pb-0.5"></span></div>
-                        <div class="min-w-[140px]">病人／家屬 簽章：</div>
+                        <div class="min-w-[205px]">病人／家屬 簽章：</div>
                         <div class="flex items-center gap-2">
                             <span>醫師是否接受建議：</span>
                             <button type="button" id="soap-accept-yes" onclick="app.setDoctorAccepted('yes')" class="inline-flex items-center gap-1 cursor-pointer select-none hover:opacity-80" title="點選切換">
@@ -1920,6 +1916,10 @@
                                 chBrand: String(r.F || '').trim(),
                                 enBrand: String(r.G || '').trim(),
                                 generic: String(r.H || '').trim(),
+                                startDate: parseInt(String(r.N || '').replace(/\D/g, ''), 10) || 0,
+                                endDate: parseInt(String(r.O || '').replace(/\D/g, ''), 10) || 9991231,
+                                nhiStatus: String(r.P || '').trim(),
+                                licenseNo: String(r.Q || '').trim(),
                                 imageUrl: String(r.AB || '').trim(),
                                 confidence: String(r.AD || '').trim(),
                                 appearance: descParts.join('、')
@@ -3489,19 +3489,39 @@
                     utils.toast(`已加入「${med.brandName}」至評估清單`);
                 },
 
-                // 手動新增（含後端雲端藥檔即時檢索與劑量防呆核對）
+                // 手動新增（含後端雲端藥檔即時檢索、排除失效品項、合併同品項舊健保碼保留最新一筆）
                 _manualCandCache: { desktop: [], mobile: [] },
                 searchManualCandidates: (brand, generic, nhi) => {
                     const bRaw = String(brand || '').trim().toLowerCase();
                     const gRaw = String(generic || '').trim().toLowerCase();
                     const nRaw = utils.normNhi(nhi || '');
                     const hasQuery = bRaw.length >= 2 || gRaw.length >= 2 || nRaw.length >= 3;
-                    if (!hasQuery || !drugDbLoaded) return { hasQuery, total: 0, items: [] };
+                    if (!hasQuery || !drugDbLoaded) return { hasQuery, total: 0, mergedDupes: 0, items: [] };
 
                     const bTokens = bRaw ? bRaw.split(/\s+/).filter(Boolean) : [];
                     const gTokens = gRaw ? gRaw.split(/\s+/).filter(Boolean) : [];
-                    const scored = [];
-                    const seenCode = new Set();
+                    const isNhiSearch = nRaw.length >= 3;
+                    const now = new Date();
+                    const todayRoc = (now.getFullYear() - 1911) * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+
+                    const confRank = (c) => c === '高' ? 3 : (c === '中' ? 2 : (c === '低' ? 1 : 0));
+                    const normKeyPart = (s) => String(s || '').toLowerCase().replace(/["'「」『』\s　\-_.()（）]/g, '');
+
+                    // 比較同品項（相同名稱＋劑量＋外觀）時，優先保留有效、高信心、有圖、有效起日最新、較新字頭之健保碼
+                    const isBetterVersion = (a, b) => {
+                        const aActive = (!a.nhiStatus || a.nhiStatus === '有效') && (!a.endDate || a.endDate >= todayRoc) ? 1 : 0;
+                        const bActive = (!b.nhiStatus || b.nhiStatus === '有效') && (!b.endDate || b.endDate >= todayRoc) ? 1 : 0;
+                        if (aActive !== bActive) return aActive > bActive;
+                        const ca = confRank(a.confidence), cb = confRank(b.confidence);
+                        if (ca !== cb) return ca > cb;
+                        const ia = a.imageUrl ? 1 : 0, ib = b.imageUrl ? 1 : 0;
+                        if (ia !== ib) return ia > ib;
+                        if ((a.startDate || 0) !== (b.startDate || 0)) return (a.startDate || 0) > (b.startDate || 0);
+                        return String(a.nhiCode || '').localeCompare(String(b.nhiCode || '')) > 0;
+                    };
+
+                    const grouped = new Map();
+                    let rawMatchedCount = 0;
 
                     for (let i = 0; i < drugDbRows.length; i++) {
                         const r = drugDbRows[i];
@@ -3510,15 +3530,17 @@
                         const gen = r.generic.toLowerCase();
                         const code = r.nhiCode;
 
-                        if (nRaw.length >= 3 && !code.includes(nRaw)) continue;
+                        // 非以特定健保碼查詢時，自動排除已失效／過期品項
+                        if (!isNhiSearch) {
+                            if (r.nhiStatus && r.nhiStatus !== '有效') continue;
+                            if (r.endDate && r.endDate > 0 && r.endDate < todayRoc) continue;
+                        }
+
+                        if (isNhiSearch && !code.includes(nRaw)) continue;
 
                         const allHay = `${en} ${ch} ${gen} ${code.toLowerCase()}`;
                         if (bTokens.length > 0 && !bTokens.every(t => allHay.includes(t))) continue;
                         if (gTokens.length > 0 && !gTokens.every(t => `${gen} ${en} ${ch}`.includes(t))) continue;
-
-                        const dedupeKey = code || `${en}|${ch}|${gen}`;
-                        if (seenCode.has(dedupeKey)) continue;
-                        seenCode.add(dedupeKey);
 
                         let score = 0;
                         if (nRaw && code === nRaw) score += 120;
@@ -3534,13 +3556,28 @@
                             if (gen.startsWith(gRaw)) score += 40;
                             else if (gen.includes(gRaw)) score += 25;
                         }
-                        if (r.confidence === '高') score += 8;
-                        else if (r.confidence === '中') score += 4;
+                        score += confRank(r.confidence) * 3;
                         if (r.imageUrl) score += 3;
 
-                        scored.push({ rec: r, score });
+                        rawMatchedCount++;
+                        // 若未指定健保碼，依「英文名＋中文名＋成分劑量＋外觀」合併 A0/AB/AC 等同品項舊健保碼，僅保留最新一筆
+                        const groupKey = isNhiSearch
+                            ? (code || `${en}|${ch}|${gen}`)
+                            : `${normKeyPart(r.enBrand)}|${normKeyPart(r.chBrand)}|${normKeyPart(r.generic)}|${normKeyPart(r.appearance)}`;
+
+                        const existing = grouped.get(groupKey);
+                        if (!existing) {
+                            grouped.set(groupKey, { rec: r, score, count: 1 });
+                        } else {
+                            existing.count++;
+                            if (isBetterVersion(r, existing.rec)) {
+                                existing.rec = r;
+                                existing.score = Math.max(existing.score, score);
+                            }
+                        }
                     }
 
+                    const scored = Array.from(grouped.values());
                     scored.sort((a, b) => {
                         if (b.score !== a.score) return b.score - a.score;
                         return (a.rec.enBrand || a.rec.chBrand).localeCompare(b.rec.enBrand || b.rec.chBrand, 'zh-Hant', { numeric: true });
@@ -3549,6 +3586,7 @@
                     return {
                         hasQuery: true,
                         total: scored.length,
+                        mergedDupes: Math.max(0, rawMatchedCount - scored.length),
                         items: scored.slice(0, 30).map(s => s.rec)
                     };
                 },
@@ -3601,9 +3639,10 @@
 
                     const res = api.searchManualCandidates(brand, generic, nhi);
                     if (countEl) {
+                        const mergeNote = res.mergedDupes > 0 ? '（已合併同品項舊碼）' : '';
                         countEl.textContent = res.total === 0
                             ? '查無雲端相符品項'
-                            : (res.total > res.items.length ? `顯示前 ${res.items.length} / ${res.total} 筆（可加輸劑量縮小範圍）` : `找到 ${res.total} 筆符合品項`);
+                            : (res.total > res.items.length ? `顯示前 ${res.items.length} / ${res.total} 筆（可加輸劑量縮小範圍）` : `找到 ${res.total} 筆有效品項${mergeNote}`);
                     }
 
                     if (res.total === 0) {
@@ -4596,9 +4635,9 @@
                         }
 
                         if (isHasOtc) {
-                            sLines.push('・保健品／中草藥／成藥：病人自述有併用保健食品、中草藥或成藥（如銀杏、魚油、人參、大蒜精、NSAIDs 等），已進一步確認品項並納入停藥評估。');
+                            sLines.push('・保健品／中藥／自費藥：病人自述有併用保健品、中藥或自費藥（如銀杏、魚油、人參、大蒜精、自購消炎止痛藥等），已進一步確認品項並納入停藥評估。');
                         } else if (isNoOtc) {
-                            sLines.push('・保健品／中草藥／成藥：經詢問病人／家屬回覆未併用銀杏、魚油、人參、大蒜精、活血中藥或自購消炎止痛藥。');
+                            sLines.push('・保健品／中藥／自費藥：經詢問病人／家屬回覆未併用銀杏、魚油、人參、大蒜精、活血中藥或自費／自購消炎止痛藥。');
                         }
                         const sTa = document.getElementById('soap-s');
                         if (sTa) sTa.value = sLines.join('\n');
@@ -4638,15 +4677,15 @@
 
                         let consultClause = '';
                         if (adhereTxt && isNoOtc) {
-                            consultClause = `，經評估${adhereTxt}且無併用具活血或抗血小板作用之保健品／中草藥／自購 NSAIDs`;
+                            consultClause = `，經評估${adhereTxt}且無併用具活血或抗血小板作用之保健品／中藥／自費藥`;
                         } else if (adhereTxt && isHasOtc) {
-                            consultClause = `，經評估${adhereTxt}，惟自述有併用保健品／中草藥／成藥（需一併納入術前停藥考量）`;
+                            consultClause = `，經評估${adhereTxt}，惟自述有併用保健品／中藥／自費藥（需一併納入術前停藥考量）`;
                         } else if (adhereTxt) {
                             consultClause = `，經評估${adhereTxt}`;
                         } else if (isNoOtc) {
-                            consultClause = '，經詢問無併用具活血或抗血小板作用之保健品／中草藥／自購 NSAIDs';
+                            consultClause = '，經詢問無併用具活血或抗血小板作用之保健品／中藥／自費藥';
                         } else if (isHasOtc) {
-                            consultClause = '，自述有併用保健品／中草藥／成藥（需一併納入術前停藥考量）';
+                            consultClause = '，自述有併用保健品／中藥／自費藥（需一併納入術前停藥考量）';
                         }
 
                         const antiThrombRx = /doac|rivaroxaban|apixaban|edoxaban|dabigatran|vka|warfarin|p2y12|抗血小板|clopidogrel|ticagrelor|prasugrel|ticlopidine|aspirin|cilostazol|dipyridamole|lmwh|enoxaparin|ufh|heparin|fondaparinux|pentoxifylline/i;
@@ -4658,7 +4697,7 @@
                             { key: 'bp', label: '降血壓用藥', rx: /acei|arb|arni|sartan|pril|sacubitril/i },
                             { key: 'diuretic', label: '利尿劑', rx: /diuretic|利尿|furosemide|bumetanide|hydrochlorothiazide|indapamide|spironolactone|trichlormethiazide/i },
                             { key: 'nsaid', label: '消炎止痛藥', rx: /nsaid|cox-2|ibuprofen|naproxen|diclofenac|celecoxib|etoricoxib|meloxicam|ketorolac|indomethacin|piroxicam|mefenamic|aceclofenac|flurbiprofen/i },
-                            { key: 'herb', label: '具活血／抗血小板作用之保健品或中草藥', rx: /銀杏|ginkgo|魚油|人參|大蒜|活血|中藥|納豆|紅麴/i }
+                            { key: 'herb', label: '具活血／抗血小板作用之保健品或中藥', rx: /銀杏|ginkgo|魚油|人參|大蒜|活血|中藥|納豆|紅麴/i }
                         ];
                         const catBuckets = new Map();
                         const otherTags = new Set();
