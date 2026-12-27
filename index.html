@@ -1914,18 +1914,22 @@
                         rows.forEach((r, idx) => {
                             const code = utils.normNhi(r.A);
                             if (idx === 0 && (!code || String(r.A || '').includes('健保碼'))) return;
-                            const descParts = [r.V, r.X, r.Z, r.AA]
-                                .map((v, colIdx) => {
-                                    const cleaned = String(v || '').trim();
-                                    if (!cleaned) return '';
-                                    return Array.from(new Set(
-                                        cleaned.split(/;+/).map(s => {
-                                            const t = s.trim();
-                                            return (colIdx === 1 && t === '無') ? '無刻痕' : t;
-                                        }).filter(Boolean)
-                                    )).join('／');
-                                })
-                                .filter(Boolean);
+                            const confidence = String(r.AD || '').trim();
+                            const isHighConf = confidence === '高';
+                            const descParts = isHighConf
+                                ? [r.V, r.X, r.Z, r.AA]
+                                    .map((v, colIdx) => {
+                                        const cleaned = String(v || '').trim();
+                                        if (!cleaned) return '';
+                                        return Array.from(new Set(
+                                            cleaned.split(/;+/).map(s => {
+                                                const t = s.trim();
+                                                return (colIdx === 1 && t === '無') ? '無刻痕' : t;
+                                            }).filter(Boolean)
+                                        )).join('／');
+                                    })
+                                    .filter(Boolean)
+                                : [];
                             const entry = {
                                 nhiCode: code,
                                 chBrand: String(r.F || '').trim(),
@@ -1934,10 +1938,10 @@
                                 startDate: parseInt(String(r.N || '').replace(/\D/g, ''), 10) || 0,
                                 endDate: parseInt(String(r.O || '').replace(/\D/g, ''), 10) || 9991231,
                                 nhiStatus: String(r.P || '').trim(),
-                                licenseNo: String(r.Q || '').trim(),
-                                imageUrl: String(r.AB || '').trim(),
-                                confidence: String(r.AD || '').trim(),
-                                appearance: descParts.join('、')
+                                licenseNo: isHighConf ? String(r.Q || '').trim() : '',
+                                imageUrl: isHighConf ? String(r.AB || '').trim() : '',
+                                confidence,
+                                appearance: isHighConf ? descParts.join('、') : ''
                             };
                             if (code) drugByNhi.set(code, entry);
                             drugDbRows.push(entry);
@@ -2124,8 +2128,8 @@
                                 med.nhiCode = rec.nhiCode;
                                 updated = true;
                             }
-                            // 圖片與外觀描述比對（比照原系統：信心等級為高或中才自動帶入）
-                            if (rec.confidence === '高' || rec.confidence === '中') {
+                            // 圖片與外觀描述比對（嚴格把關：僅信心等級為「高」才自動帶入，寧缺勿濫）
+                            if (rec.confidence === '高') {
                                 if (rec.imageUrl && med.imageUrl !== rec.imageUrl) {
                                     med.imageUrl = rec.imageUrl;
                                     updated = true;
@@ -3643,7 +3647,7 @@
                     const now = new Date();
                     const todayRoc = (now.getFullYear() - 1911) * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
 
-                    const confRank = (c) => c === '高' ? 3 : (c === '中' ? 2 : (c === '低' ? 1 : 0));
+                    const confRank = (c) => c === '高' ? 1 : 0;
                     const normKeyPart = (s) => String(s || '').toLowerCase().replace(/["'「」『』\s　\-_.()（）]/g, '');
 
                     // 比較同品項（相同名稱＋劑量＋外觀）時，優先保留有效、高信心、有圖、有效起日最新、較新字頭之健保碼
@@ -3695,8 +3699,10 @@
                             if (gen.startsWith(gRaw)) score += 40;
                             else if (gen.includes(gRaw)) score += 25;
                         }
-                        score += confRank(r.confidence) * 3;
-                        if (r.imageUrl) score += 3;
+                        if (r.confidence === '高') {
+                            score += 9;
+                            if (r.imageUrl) score += 3;
+                        }
 
                         rawMatchedCount++;
                         // 若未指定健保碼，依「英文名＋中文名＋成分劑量＋外觀」合併 A0/AB/AC 等同品項舊健保碼，僅保留最新一筆
@@ -3792,7 +3798,9 @@
                     const isMob = source === 'mobile';
                     api._manualCandCache[source] = res.items;
                     listEl.innerHTML = res.items.map((rec, idx) => {
-                        const canShowImg = (rec.confidence === '高' || rec.confidence === '中') && rec.imageUrl;
+                        const isHighConf = rec.confidence === '高';
+                        const canShowImg = isHighConf && rec.imageUrl;
+                        const safeAppearance = isHighConf && rec.appearance ? utils.formatAppearance(rec.appearance) : '';
                         const thumbHtml = canShowImg
                             ? `<div class="${isMob ? 'w-10 h-10' : 'w-11 h-11'} rounded-lg border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0">
                                    <img src="${utils.esc(utils.getThumbUrl(rec.imageUrl, 120))}" data-orig-src="${utils.esc(rec.imageUrl)}" onerror="app.onImgError(this)" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain p-0.5" alt="">
@@ -3813,7 +3821,7 @@
                                     ${rec.generic ? `<span class="truncate max-w-full">成分：${utils.esc(rec.generic)}</span>` : ''}
                                     ${rec.nhiCode ? `<span class="px-1.5 py-0 rounded bg-slate-100 border border-slate-200 font-mono text-[10px] text-slate-600">${utils.esc(rec.nhiCode)}</span>` : ''}
                                 </div>
-                                ${rec.appearance ? `<div class="text-[10.5px] text-slate-500 truncate mt-0.5">外觀：${utils.esc(utils.formatAppearance(rec.appearance))}</div>` : ''}
+                                ${safeAppearance ? `<div class="text-[10.5px] text-slate-500 truncate mt-0.5">外觀：${utils.esc(safeAppearance)}</div>` : ''}
                             </div>
                             <button type="button" onclick="app.selectManualCandidate('${source}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-clinical-600 hover:bg-clinical-700 active:bg-clinical-800 text-white text-[11px] font-bold shrink-0 flex items-center gap-1 shadow-sm">
                                 <i class="ph ph-plus"></i> 選擇加入
@@ -3834,7 +3842,7 @@
                     }
                     const p = source === 'mobile' ? 'm-add-' : 'd-add-';
                     const usage = (document.getElementById(`${p}usage`)?.value || '').trim();
-                    const allowImg = rec.confidence === '高' || rec.confidence === '中';
+                    const allowImg = rec.confidence === '高';
 
                     const med = {
                         id: utils.id(),
