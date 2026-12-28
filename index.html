@@ -362,22 +362,22 @@
                     <span>停藥建議表</span>
                 </a>
 
-                <!-- 臨床提醒按鈕（手機與電腦皆可快速開啟） -->
-                <button onclick="app.openModal('clinical-modal')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold transition-colors" title="查看臨床評估注意事項與風險參考">
-                    <i class="ph-fill ph-warning text-sm"></i>
+                <!-- 臨床提醒按鈕（手機與電腦皆可快速開啟；與停藥建議表、出血/栓塞風險統一為深色質感膠囊風格） -->
+                <button onclick="app.openModal('clinical-modal')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-100 text-xs font-semibold shadow-sm transition-colors" title="查看臨床評估注意事項與風險參考">
+                    <i class="ph-fill ph-warning text-sm text-amber-400"></i>
                     <span class="hidden sm:inline">臨床提醒</span>
                 </button>
 
-                <!-- 電腦版專屬快捷操作 -->
+                <!-- 電腦版專屬快捷操作（分層統一風格：臨床工具統一質感｜仿單與衛教文字維持低調｜匯出與清空採高對比實心） -->
                 <div class="hidden lg:flex items-center gap-1.5 pl-1 border-l border-slate-700">
+                    <a href="./preop-summary.pdf" target="_blank" rel="noopener" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-xs font-semibold text-slate-100 shadow-sm transition-colors" title="開啟手術前藥物停用時間建議表 PDF">
+                        <i class="ph-fill ph-file-pdf text-sm text-clinical-300"></i> 停藥建議表
+                    </a>
+                    <a href="https://ad123654741-design.github.io/thrombosis-bleeding-calculator/" target="_blank" rel="noopener" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-xs font-semibold text-slate-100 shadow-sm transition-colors" title="開啟出血與栓塞風險臨床評估計算機">
+                        <i class="ph-fill ph-scales text-sm text-rose-400"></i> 出血/栓塞風險
+                    </a>
                     <a href="https://mcp.fda.gov.tw/" target="_blank" rel="noopener" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-100 transition-colors">
                         <i class="ph ph-book-open-text text-sm"></i> 仿單
-                    </a>
-                    <a href="./preop-summary.pdf" target="_blank" rel="noopener" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-clinical-500/20 hover:bg-clinical-500/30 border border-clinical-400/40 text-xs font-semibold text-clinical-100 transition-colors" title="開啟手術前藥物停用時間建議表 PDF">
-                        <i class="ph-fill ph-file-pdf text-sm"></i> 停藥建議表
-                    </a>
-                    <a href="https://ad123654741-design.github.io/thrombosis-bleeding-calculator/" target="_blank" rel="noopener" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-xs font-semibold text-rose-100 transition-colors" title="開啟出血與栓塞風險臨床評估計算機">
-                        <i class="ph-fill ph-scales text-sm"></i> 出血/栓塞風險
                     </a>
                     <button onclick="app.copySummary('patient')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-100 transition-colors" title="複製病人衛教用停藥清單">
                         <i class="ph ph-user-list text-sm"></i> 衛教文字
@@ -385,7 +385,7 @@
                     <button onclick="app.openPrintView('soap')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-clinical-500 hover:bg-clinical-600 text-white text-xs font-bold shadow-sm transition-colors" title="開啟術前藥事照護記錄 (SOAP) 與病人術前用藥評估建議單">
                         <i class="ph ph-export text-sm"></i> 匯出表單
                     </button>
-                    <button onclick="app.openModal('confirm-clear-modal')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-100 text-xs font-bold transition-colors" title="清空目前所有評估項目">
+                    <button onclick="app.openModal('confirm-clear-modal')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-colors" title="清空目前所有評估項目">
                         <i class="ph ph-trash text-sm"></i> 清空
                     </button>
                 </div>
@@ -1754,7 +1754,7 @@
                         if (md < 0 || (md === 0 && now.getDate() < d)) age--;
                         const ageStr = (age >= 0 && age < 130) ? `${age}歲` : '';
                         const pad2 = (n) => String(n).padStart(2, '0');
-                        return { display: `民國 ${ry}/${pad2(m)}/${pad2(d)}`, ageStr };
+                        return { display: `${ry}/${pad2(m)}/${pad2(d)}`, ageStr };
                     }
                     return { display: s, ageStr: '' };
                 },
@@ -4629,13 +4629,16 @@
                 },
 
                 clearPatientInfo: () => {
-                    ['pt-name', 'pt-gender', 'pt-nid', 'pt-dob', 'pt-mrn', 'pt-doctor-select', 'pt-doctor-custom', 'pt-diagnosis', 'pt-procedure-select', 'pt-procedure-custom', 'pt-clcr'].forEach(id => {
+                    ['pt-name', 'pt-gender', 'pt-nid', 'pt-dob', 'pt-mrn', 'pt-doctor-select', 'pt-doctor-custom', 'pt-diagnosis', 'pt-procedure-select', 'pt-procedure-custom', 'pt-opdate', 'pt-clcr'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) el.value = '';
                     });
                     document.getElementById('pt-doctor-custom')?.classList.add('hidden');
                     document.getElementById('pt-procedure-custom')?.classList.add('hidden');
+                    state.surgeryDate = '';
+                    storage.savePrefs();
                     api.onPatientClcrChange('');
+                    ui.renderAll();
                     utils.toast('已清除基本資料欄位', 'info');
                 },
 
@@ -4729,7 +4732,7 @@
                     }
                     const pt = api.getPatientInfo();
                     const today = new Date();
-                    const rocToday = `民國 ${today.getFullYear() - 1911}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+                    const rocToday = `${today.getFullYear() - 1911}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
                     const riskLabel = state.surgicalRisk === 'high' ? '高出血風險' : '中低出血風險';
                     const opDateObj = utils.parseYmd(pt.opDate);
                     const opDateDisplay = opDateObj ? `${pt.opDate} (${utils.formatDateShort(opDateObj)})` : '';
@@ -4797,12 +4800,20 @@
                     const continueItems = analyzed.filter(x => x.info.level === 'continue');
                     const actionable = [...stopItems, ...samedayItems, ...continueItems];
 
-                    // 自動組裝 S（主觀資料：僅列出實際有勾選詢問之項目）
+                    // 自動組裝 S（主觀資料：僅列出實際有勾選詢問之項目，並依手術類型／日期填寫情形呈現通順文字）
                     if (!state.soapDirty.s) {
                         const sLines = [];
-                        const procTxt = pt.procedure ? `「${pt.procedure}」` : '手術／處置';
-                        const dateTxt = opDateDisplay ? `於 ${opDateDisplay} ` : '';
-                        sLines.push(`病人預計${dateTxt}接受${procTxt}（評估屬${riskLabel}），由藥師進行術前用藥整合與停藥評估。`);
+                        let sOpening = '';
+                        if (pt.procedure && opDateDisplay) {
+                            sOpening = `病人預計於 ${opDateDisplay} 接受「${pt.procedure}」（評估屬${riskLabel}），經醫師會診，由藥師進行術前用藥整合與停藥評估。`;
+                        } else if (pt.procedure && !opDateDisplay) {
+                            sOpening = `病人預計接受「${pt.procedure}」（日期未定，評估屬${riskLabel}），經醫師會診，由藥師進行術前用藥整合與停藥評估。`;
+                        } else if (!pt.procedure && opDateDisplay) {
+                            sOpening = `病人預計於 ${opDateDisplay} 接受手術／處置（手術類型未定，評估屬${riskLabel}），經醫師會診，由藥師進行術前用藥整合與停藥評估。`;
+                        } else {
+                            sOpening = `病人預計接受手術／處置（手術類型及日期未定，評估屬${riskLabel}），經醫師會診，由藥師進行術前用藥整合與停藥評估。`;
+                        }
+                        sLines.push(sOpening);
 
                         if (adherenceVal) {
                             const adhereSMap = {
@@ -4977,9 +4988,10 @@
                         if (aTa) aTa.value = aText;
                     }
 
-                    // 自動組裝 P（照護計畫：預設已完成口頭衛教、不呈現復藥建議與中文品名）
+                    // 自動組裝 P（照護計畫：依有無須停藥品項動態調整衛教與提前入院提醒）
                     if (!state.soapDirty.p) {
                         const pLines = [];
+                        const needStopItems = [...stopItems, ...samedayItems];
                         pLines.push('1. 術前停藥建議 :');
                         if (actionable.length === 0) {
                             pLines.push('   ・目前清單中無特別須提前停用之藥品，請依原醫囑與麻醉科禁食指示服藥。');
@@ -4992,7 +5004,12 @@
                             });
                         }
 
-                        pLines.push('2. 病人衛教與後續追蹤：已向病人／家屬清楚說明停藥日期與注意事項，並提供書面「病人術前用藥評估建議單」。');
+                        if (needStopItems.length === 0) {
+                            pLines.push('2. 病人衛教與後續追蹤：已向病人／家屬說明目前常規用藥皆無須提前停用；惟提醒若於手術前因其他就醫新開立藥品（或新增保健品／中藥），務必主動告知醫師或藥師重新評估。');
+                        } else {
+                            pLines.push('2. 病人衛教與後續追蹤：已向病人／家屬清楚說明停藥日期與注意事項，並提供書面「病人術前用藥評估建議單」。');
+                            pLines.push('3. 提前入院備藥提醒：若預計提前辦理住院準備手術，請務必將家中目前服用之全部藥品（含原藥袋）一併攜帶至醫院，由病房醫療團隊協助核對說明與調整用藥。');
+                        }
 
                         const pTa = document.getElementById('soap-p');
                         if (pTa) pTa.value = pLines.join('\n');
@@ -5005,7 +5022,7 @@
                 copySoapText: () => {
                     const pt = api.getPatientInfo();
                     const today = new Date();
-                    const rocToday = `民國 ${today.getFullYear() - 1911}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+                    const rocToday = `${today.getFullYear() - 1911}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
                     const riskLabel = state.surgicalRisk === 'high' ? '高出血風險' : '中低出血風險';
                     const pharm = (document.getElementById('soap-pharmacist')?.value || '').trim();
 
@@ -5070,7 +5087,7 @@
 
                 updatePrintView: () => {
                     const today = new Date();
-                    document.getElementById('print-date').textContent = `民國 ${today.getFullYear() - 1911}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+                    document.getElementById('print-date').textContent = `${today.getFullYear() - 1911}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
 
                     const pt = api.getPatientInfo();
                     const opDateObj = utils.parseYmd(pt.opDate);
