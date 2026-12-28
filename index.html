@@ -1162,6 +1162,33 @@
         </div>
     </div>
 
+    <!-- 7.5 胰島素劑型判讀與停藥建議選擇視窗 -->
+    <div id="insulin-modal" class="modal-backdrop fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] z-[135] hidden items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) app.closeModal('insulin-modal')">
+        <div class="bg-white w-full max-w-lg max-h-[90dvh] rounded-2xl border border-slate-200 shadow-sheet overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-slate-200 bg-violet-50/70 flex items-start justify-between gap-2 shrink-0">
+                <div class="flex items-start gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-violet-100 border border-violet-200 text-violet-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="ph-fill ph-syringe text-lg"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-bold text-slate-900">請選擇胰島素劑型以套用停藥建議</h3>
+                        <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">請依商品名與用法判讀每支胰島素劑型，避免系統自動誤判，選定後即可精準帶入停藥建議。</p>
+                    </div>
+                </div>
+                <button type="button" onclick="app.closeModal('insulin-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200/70 shrink-0"><i class="ph ph-x text-base"></i></button>
+            </div>
+            <div id="insulin-modal-list" class="p-4 space-y-3 overflow-y-auto flex-1 bg-slate-50/50"></div>
+            <div class="px-4 py-3 border-t border-slate-200 bg-white flex items-center justify-between gap-2 shrink-0 pb-safe">
+                <button type="button" onclick="app.closeModal('insulin-modal')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold transition-colors">
+                    略過（保留原文字）
+                </button>
+                <button type="button" id="insulin-apply-btn" onclick="app.applyInsulinModal()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-colors">
+                    <i class="ph ph-check-circle text-sm"></i> 套用選定建議
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- 8. 藥品外觀大圖檢視燈箱 -->
     <div id="image-modal" class="modal-backdrop fixed inset-0 bg-slate-900/75 backdrop-blur-[2px] z-[140] hidden items-center justify-center p-4" onclick="if(event.target===this) app.closeModal('image-modal')">
         <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-sheet overflow-hidden flex flex-col max-h-[90dvh]">
@@ -1621,6 +1648,24 @@
             { key: 'note', label: '臨床備註', defaultShow: false },
         ];
 
+        const INSULIN_PRESETS = {
+            short: {
+                label: '中短效型',
+                summary: '手術日早晨禁食者停用',
+                advice: '中短效型：手術日早晨禁食者停用；建議依照病患臨床狀況個別化調整'
+            },
+            long: {
+                label: '長效型',
+                summary: '前一晚或當天早上減量 25%',
+                advice: '長效型：前一晚或當天早上減量25%；建議依照病患臨床狀況個別化調整'
+            },
+            premix: {
+                label: '預混型',
+                summary: '依使用狀況個別評估（待補）',
+                advice: '預混型：依使用狀況個別評估（待補）'
+            }
+        };
+
         const SALT_WORDS = new Set([
             'hcl', 'hydrochloride', 'sodium', 'potassium', 'calcium', 'magnesium',
             'besylate', 'besilate', 'bisulfate', 'tartrate', 'maleate', 'succinate',
@@ -2045,7 +2090,7 @@
                         label = isHours
                             ? `停 ${hoursVal} 小時`
                             : (rangeMax ? `停 ${stopDays}~${rangeMax} 天` : `術前停 ${stopDays} 天`);
-                    } else if (/INR|ClCr|個別化|減量|停/.test(evalText)) {
+                    } else if (/INR|ClCr|個別化|個別評估|減量|停/.test(evalText)) {
                         level = 'stop';
                         label = '依條件停藥';
                     }
@@ -2088,6 +2133,18 @@
 
                     const sortDays = rangeMax !== null ? rangeMax : (stopDays !== null ? stopDays : 0.5);
                     return { level, label, sortDays, stopDays, rangeMax, isHours, hoursVal, crclHint, dateInfo };
+                },
+
+                // 判斷是否為胰島素品項（使用詞邊界避免誤判如 SINSULIN 等非胰島素商品名）
+                isInsulinMed: (med) => {
+                    if (!med) return false;
+                    if (med.insulinType && INSULIN_PRESETS[med.insulinType]) return true;
+                    const cls = String(med.pharmClass || '');
+                    if (cls.includes('胰島素')) return true;
+                    const gen = String(med.genericName || '');
+                    if (/\binsuline?\b/i.test(gen)) return true;
+                    if (!gen.trim() && /\binsulin\b/i.test(String(med.brandName || ''))) return true;
+                    return false;
                 },
 
                 // 比對單筆藥品（雙軌：健保藥檔 + 術前停藥表）
@@ -2154,6 +2211,7 @@
                         const resumeAdvices = new Set();
                         let matchedAny = false;
 
+                        let insulinHandled = false;
                         rawTokens.forEach(rawTok => {
                             const cleanTok = utils.cleanIngredientToken(rawTok);
                             const lowTok = rawTok.toLowerCase();
@@ -2174,17 +2232,31 @@
                             matchedRows.forEach(pRow => {
                                 matchedAny = true;
                                 if (pRow.pharmClass) classes.add(pRow.pharmClass);
-                                const rawStop = state.surgicalRisk === 'high' ? pRow.stopHigh : pRow.stopLow;
-                                if (rawStop) {
-                                    if (/^\d+$/.test(rawStop)) {
-                                        maxDays = Math.max(maxDays, parseInt(rawStop, 10));
-                                    } else {
-                                        textAdvices.add(rawStop);
+                                // 若為胰島素且藥師已選定劑型，優先套用指定劑型建議，避免重新比對或切換風險時被洗掉
+                                if (pRow.normIng === 'insulin' && med.insulinType && INSULIN_PRESETS[med.insulinType]) {
+                                    textAdvices.add(INSULIN_PRESETS[med.insulinType].advice);
+                                    insulinHandled = true;
+                                } else {
+                                    const rawStop = state.surgicalRisk === 'high' ? pRow.stopHigh : pRow.stopLow;
+                                    if (rawStop) {
+                                        if (/^\d+$/.test(rawStop)) {
+                                            maxDays = Math.max(maxDays, parseInt(rawStop, 10));
+                                        } else {
+                                            textAdvices.add(rawStop);
+                                        }
                                     }
                                 }
                                 if (pRow.resume) resumeAdvices.add(pRow.resume);
                             });
                         });
+
+                        // 處理罕見拼字變體（如 INSULINE）或未連上表時仍保有已選胰島素劑型
+                        if (!insulinHandled && med.insulinType && INSULIN_PRESETS[med.insulinType]) {
+                            matchedAny = true;
+                            classes.add('胰島素');
+                            textAdvices.add(INSULIN_PRESETS[med.insulinType].advice);
+                            if (!resumeAdvices.size) resumeAdvices.add('請醫師依病人個別化調整');
+                        }
 
                         if (matchedAny) {
                             const cStr = Array.from(classes).join(' / ');
@@ -2675,6 +2747,12 @@
                         if (info.dateInfo) {
                             extraBadges.push(`<div class="mt-1 px-2 py-0.5 rounded bg-navy-900 text-white text-[11px] font-semibold leading-snug flex items-center gap-1"><i class="ph ph-calendar-x shrink-0"></i><span>${utils.esc(info.dateInfo.text)}</span></div>`);
                         }
+                        if (clinical.isInsulinMed(med)) {
+                            const preset = med.insulinType && INSULIN_PRESETS[med.insulinType];
+                            extraBadges.push(preset
+                                ? `<button type="button" onclick="app.openInsulinModal(['${med.id}'])" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 text-[10.5px] font-bold transition-colors" title="點擊切換胰島素劑型"><i class="ph ph-syringe"></i> 胰島素：${utils.esc(preset.label)}（切換）</button>`
+                                : `<button type="button" onclick="app.openInsulinModal(['${med.id}'])" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-[10.5px] font-bold transition-colors" title="點擊選擇胰島素劑型並套用對應建議"><i class="ph ph-syringe"></i> 選擇胰島素劑型</button>`);
+                        }
 
                         const thumbCell = med.imageUrl
                             ? `<button onclick="app.openImageModal('${med.id}')" class="w-11 h-11 mx-auto rounded-lg border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center hover:border-indigo-400 transition-colors" title="點擊檢視外觀大圖">
@@ -2851,6 +2929,7 @@
                                     <div class="flex items-center justify-between gap-1.5 min-w-0">
                                         <span class="text-[11px] truncate ${info.level === 'stop' ? 'text-rose-700 font-semibold' : info.level === 'sameday' ? 'text-amber-800 font-semibold' : 'text-slate-500'}">${utils.esc(summaryLine)}</span>
                                         <div class="flex items-center gap-1 shrink-0">
+                                            ${clinical.isInsulinMed(med) ? `<button type="button" onclick="event.stopPropagation(); app.openInsulinModal(['${med.id}'])" class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${med.insulinType && INSULIN_PRESETS[med.insulinType] ? 'bg-violet-50 text-violet-800 border-violet-200' : 'bg-amber-50 text-amber-800 border-amber-300'}" title="選擇或切換胰島素劑型">${med.insulinType && INSULIN_PRESETS[med.insulinType] ? utils.esc(INSULIN_PRESETS[med.insulinType].label) : '選劑型'}</button>` : ''}
                                             ${info.dateInfo ? `<span class="text-[10px] font-bold text-white bg-navy-900 px-1.5 py-0.5 rounded">${utils.esc(info.dateInfo.stopStart)} 停</span>` : ''}
                                             <button onclick="event.stopPropagation(); app.deleteRow('${med.id}')" class="p-1 -mr-1 rounded-md text-slate-400 active:text-rose-600 active:bg-rose-50" title="刪除此筆藥品"><i class="ph ph-trash text-xs"></i></button>
                                         </div>
@@ -3540,6 +3619,7 @@
                     utils.toast(`已加入 ${parsed.length} 筆藥品（其中 ${stopCount} 筆需留意停藥${ptHint}）`);
 
                     if (source === 'mobile') api.setMobileTab('list');
+                    api.promptInsulinSelection(parsed);
                 },
 
                 loadDemoData: async (source, autoParse = false) => {
@@ -3632,6 +3712,7 @@
                     state.mobileListPage = 1;
                     ui.renderAll();
                     utils.toast(`已加入「${med.brandName}」至評估清單`);
+                    api.promptInsulinSelection([med]);
                 },
 
                 // 手動新增（含後端雲端藥檔即時檢索、排除失效品項、合併同品項舊健保碼保留最新一筆）
@@ -3878,6 +3959,7 @@
                     if (source === 'desktop') api.closeModal('add-modal');
                     else api.setMobileTab('list');
                     utils.toast(`已核對加入：${med.chBrandName || med.brandName}`);
+                    api.promptInsulinSelection([med]);
                 },
 
                 openAddModal: () => {
@@ -3955,6 +4037,117 @@
                     if (source === 'desktop') api.closeModal('add-modal');
                     else api.setMobileTab('list');
                     utils.toast(forceManualOnly ? `已依手填資料新增（未自動帶圖）：${med.brandName}` : `已新增並完成比對：${med.brandName}`);
+                    api.promptInsulinSelection([med]);
+                },
+
+                // ==================== 胰島素劑型判讀彈跳視窗 ====================
+                _insulinModalIds: [],
+                _insulinSelections: {},
+
+                promptInsulinSelection: (meds) => {
+                    if (!Array.isArray(meds) || meds.length === 0) return;
+                    const pendingIds = meds
+                        .filter(m => clinical.isInsulinMed(m) && !m.insulinType)
+                        .map(m => m.id);
+                    if (pendingIds.length > 0) {
+                        api.openInsulinModal(pendingIds);
+                    }
+                },
+
+                openInsulinModal: (medIds) => {
+                    const targets = (Array.isArray(medIds) ? medIds : [medIds])
+                        .map(id => medList.find(m => m.id === id))
+                        .filter(Boolean);
+                    if (targets.length === 0) return;
+
+                    api._insulinModalIds = targets.map(m => m.id);
+                    api._insulinSelections = {};
+                    targets.forEach(m => {
+                        if (m.insulinType && INSULIN_PRESETS[m.insulinType]) {
+                            api._insulinSelections[m.id] = m.insulinType;
+                        }
+                    });
+                    api.renderInsulinModal();
+                    api.openModal('insulin-modal');
+                },
+
+                selectInsulinOption: (medId, typeKey) => {
+                    if (!INSULIN_PRESETS[typeKey]) return;
+                    api._insulinSelections[medId] = typeKey;
+                    api.renderInsulinModal();
+                },
+
+                renderInsulinModal: () => {
+                    const container = document.getElementById('insulin-modal-list');
+                    if (!container) return;
+                    const targets = api._insulinModalIds
+                        .map(id => medList.find(m => m.id === id))
+                        .filter(Boolean);
+
+                    const types = ['short', 'long', 'premix'];
+                    container.innerHTML = targets.map((med, idx) => {
+                        const chosen = api._insulinSelections[med.id] || '';
+                        const title = med.brandName || med.genericName || '胰島素品項';
+                        const buttonsHtml = types.map(key => {
+                            const p = INSULIN_PRESETS[key];
+                            const active = chosen === key;
+                            return `
+                            <button type="button" onclick="app.selectInsulinOption('${med.id}', '${key}')" class="w-full text-left px-3 py-2 rounded-xl border transition-all flex items-start gap-2.5 ${active ? 'bg-violet-50 border-violet-500 ring-2 ring-violet-200' : 'bg-white border-slate-200 hover:border-violet-300 hover:bg-violet-50/30'}">
+                                <span class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'bg-violet-600 border-violet-600 text-white' : 'border-slate-300 bg-white'}">
+                                    ${active ? '<i class="ph-bold ph-check text-[10px]"></i>' : ''}
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-bold ${active ? 'text-violet-900' : 'text-slate-800'}">${utils.esc(p.label)}</span>
+                                    <span class="block text-[11px] text-slate-500 mt-0.5 leading-snug">${utils.esc(p.advice)}</span>
+                                </span>
+                            </button>`;
+                        }).join('');
+
+                        return `
+                        <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm space-y-2.5">
+                            <div class="space-y-0.5">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    ${targets.length > 1 ? `<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 font-mono text-[10px] font-bold">#${idx + 1}</span>` : ''}
+                                    <span class="text-xs font-bold text-slate-900 break-words">${utils.esc(title)}</span>
+                                    ${med.usage ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 font-mono text-[10px] font-bold">${utils.esc(med.usage)}</span>` : ''}
+                                </div>
+                                ${med.chBrandName ? `<div class="text-[11.5px] font-bold text-blue-700">${utils.esc(med.chBrandName)}</div>` : ''}
+                                ${med.genericName ? `<div class="text-[11px] text-slate-500 break-words">成分：${utils.esc(med.genericName)}</div>` : ''}
+                            </div>
+                            <div class="space-y-1.5">${buttonsHtml}</div>
+                        </div>`;
+                    }).join('');
+                },
+
+                applyInsulinModal: () => {
+                    let appliedCount = 0;
+                    api._insulinModalIds.forEach(id => {
+                        const chosen = api._insulinSelections[id];
+                        if (!chosen || !INSULIN_PRESETS[chosen]) return;
+                        const med = medList.find(m => m.id === id);
+                        if (!med) return;
+                        med.insulinType = chosen;
+                        if (preopDbLoaded) {
+                            clinical.matchSingleMed(med);
+                        } else {
+                            med.pharmClass = med.pharmClass || '胰島素';
+                            med.stopAdvice = INSULIN_PRESETS[chosen].advice;
+                            if (!med.resumeAdvice) med.resumeAdvice = '請醫師依病人個別化調整';
+                        }
+                        appliedCount++;
+                    });
+
+                    if (appliedCount === 0) {
+                        utils.toast('請先點選胰島素劑型（或點左下角略過）', 'warn');
+                        return;
+                    }
+
+                    storage.save();
+                    ui.renderAll();
+                    api.updatePrintView();
+                    api.regenerateSoap(false);
+                    api.closeModal('insulin-modal');
+                    utils.toast(`已套用 ${appliedCount} 筆胰島素劑型停藥建議`);
                 },
 
                 // 圖片模式切換與燈箱檢視
