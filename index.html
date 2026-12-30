@@ -450,18 +450,18 @@
 
                         <div class="h-5 w-px bg-slate-200"></div>
 
-                        <!-- 腎功能 CrCl -->
+                        <!-- 腎功能 CrCl（實際數值輸入） -->
                         <div class="flex items-center gap-1.5">
-                            <label for="desktop-crcl-select" class="text-xs font-bold text-slate-600 flex items-center gap-1 whitespace-nowrap">
+                            <label for="desktop-crcl-input" class="text-xs font-bold text-slate-600 flex items-center gap-1 whitespace-nowrap">
                                 <i class="ph ph-flask text-blue-600 text-sm"></i> 腎功能 CrCl
                             </label>
-                            <select id="desktop-crcl-select" onchange="app.setCrcl(this.value)" class="field-control !w-auto px-2.5 py-1 text-xs font-medium">
-                                <option value="">未指定（顯示完整條件）</option>
-                                <option value=">=80">&ge; 80 mL/min</option>
-                                <option value="50-79">50–79 mL/min</option>
-                                <option value="30-49">30–49 mL/min</option>
-                                <option value="15-29">15–29 mL/min</option>
-                            </select>
+                            <div class="relative flex items-center">
+                                <input type="number" id="desktop-crcl-input" min="0" max="300" step="0.1" inputmode="decimal" oninput="app.setCrcl(this.value)" class="field-control !w-28 pl-2.5 pr-7 py-1 text-xs font-medium font-mono" placeholder="例：58">
+                                <button type="button" id="desktop-clear-crcl-btn" onclick="app.setCrcl('')" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5 rounded hover:bg-slate-100" title="清除腎功能數值">
+                                    <i class="ph ph-x text-xs"></i>
+                                </button>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">mL/min</span>
                         </div>
                     </div>
 
@@ -935,14 +935,16 @@
                 </div>
 
                 <div>
-                    <label for="mobile-crcl-select" class="block text-xs font-bold text-slate-700 mb-1.5">腎功能 CrCl（輔助判讀 DOAC 停藥天數）</label>
-                    <select id="mobile-crcl-select" onchange="app.setCrcl(this.value)" class="field-control px-3 py-2 text-xs font-medium">
-                        <option value="">未指定（顯示完整條件）</option>
-                        <option value=">=80">&ge; 80 mL/min</option>
-                        <option value="50-79">50–79 mL/min</option>
-                        <option value="30-49">30–49 mL/min</option>
-                        <option value="15-29">15–29 mL/min</option>
-                    </select>
+                    <label for="mobile-crcl-input" class="block text-xs font-bold text-slate-700 mb-1.5">腎功能 CrCl（輸入實際數值，輔助判讀 DOAC 停藥天數）</label>
+                    <div class="flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <input type="number" id="mobile-crcl-input" min="0" max="300" step="0.1" inputmode="decimal" oninput="app.setCrcl(this.value)" class="field-control pl-3 pr-8 py-2 text-xs font-medium font-mono" placeholder="例：58 或 42.5">
+                            <button type="button" id="mobile-clear-crcl-btn" onclick="app.setCrcl('')" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 active:text-slate-700 p-1" title="清除腎功能數值">
+                                <i class="ph ph-x text-xs"></i>
+                            </button>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 shrink-0">mL/min</span>
+                    </div>
                 </div>
             </div>
 
@@ -1690,7 +1692,7 @@
             let state = {
                 surgicalRisk: 'high',   // 'high' | 'low'
                 surgeryDate: '',        // 'YYYY-MM-DD'
-                crcl: '',               // '' | '>=80' | '50-79' | '30-49' | '15-29'
+                crcl: '',               // 實際腎功能數值字串（如 '58'、'42.5'）
                 parseMode: 'cloud',     // 'cloud' | 'ud'
                 onlyStopFilter: false,
                 isImageMode: false,
@@ -1813,7 +1815,7 @@
                 mapClcrToBucket: (raw) => {
                     const s = String(raw || '').trim();
                     if (!s) return '';
-                    if (/^(>=80|50-79|30-49|15-29)$/.test(s)) return s;
+                    if (/^(>=80|50-79|30-49|15-29|<15)$/.test(s)) return s;
                     if (/50\s*[~-]\s*79/.test(s)) return '50-79';
                     if (/30\s*[~-]\s*49/.test(s)) return '30-49';
                     if (/15\s*[~-]\s*29/.test(s)) return '15-29';
@@ -1825,7 +1827,8 @@
                     if (v >= 80) return '>=80';
                     if (v >= 50) return '50-79';
                     if (v >= 30) return '30-49';
-                    return '15-29';
+                    if (v >= 15) return '15-29';
+                    return '<15';
                 },
                 addDays: (dateObj, delta) => {
                     const d = new Date(dateObj.getTime());
@@ -1875,7 +1878,9 @@
                         if (pref) {
                             if (pref.surgicalRisk === 'high' || pref.surgicalRisk === 'low') state.surgicalRisk = pref.surgicalRisk;
                             if (typeof pref.surgeryDate === 'string') state.surgeryDate = pref.surgeryDate;
-                            if (typeof pref.crcl === 'string') state.crcl = pref.crcl;
+                            if (typeof pref.crcl === 'string' && /^\d+(?:\.\d+)?$/.test(pref.crcl.trim())) {
+                                state.crcl = pref.crcl.trim();
+                            }
                         }
                     } catch {}
                 },
@@ -2022,22 +2027,27 @@
                     return s;
                 },
 
-                // 根據使用者所選 CrCl，從 DOAC 文字建議中萃取對應的精準停藥說明
+                // 根據使用者輸入的實際 CrCl 數值，自動對應區間並從 DOAC 文字建議中萃取精準停藥說明
                 extractCrclClause: (adviceText, crcl) => {
                     if (!adviceText || !crcl || !/ClCr/i.test(adviceText)) return null;
+                    const bucket = utils.mapClcrToBucket(crcl);
+                    if (!bucket) return null;
                     const text = adviceText.replace(/～/g, '~');
+                    if (bucket === '<15') {
+                        return 'CrCl < 15 屬禁忌或需延長停藥，請照會醫師';
+                    }
                     const patterns = {
                         '>=80': [/ClCr\s*>\s*80\s*[:：]\s*([^，,；;。]+)/i, /ClCr\s*>\s*30\s*[:：]\s*([^，,；;。]+)/i],
                         '50-79': [/ClCr\s*50\s*[~-]\s*79\s*[:：]\s*([^，,；;。]+)/i, /ClCr\s*>\s*30\s*[:：]\s*([^，,；;。]+)/i],
                         '30-49': [/ClCr\s*30\s*[~-]\s*49\s*[:：]\s*([^，,；;。]+)/i, /ClCr\s*>\s*30\s*[:：]\s*([^，,；;。]+)/i],
                         '15-29': [/ClCr\s*15\s*[~-]\s*29\s*[:：]\s*([^，,；;。]+)/i]
                     };
-                    const list = patterns[crcl] || [];
+                    const list = patterns[bucket] || [];
                     for (const rx of list) {
                         const m = text.match(rx);
                         if (m && m[1]) return m[1].trim();
                     }
-                    if (crcl === '15-29' && /30\s*[~-]\s*49/i.test(text) && !/15\s*[~-]\s*29/i.test(text)) {
+                    if (bucket === '15-29' && /30\s*[~-]\s*49/i.test(text) && !/15\s*[~-]\s*29/i.test(text)) {
                         return 'CrCl < 30 屬禁忌或需延長停藥，請照會醫師';
                     }
                     return null;
@@ -2569,12 +2579,17 @@
                         mDateChip.textContent = dt ? utils.formatDateShort(dt) : '設手術日';
                     }
 
-                    // CrCl 同步
-                    const dCrcl = document.getElementById('desktop-crcl-select');
-                    const mCrcl = document.getElementById('mobile-crcl-select');
+                    // CrCl 同步（實際數值）
+                    const dCrcl = document.getElementById('desktop-crcl-input');
+                    const mCrcl = document.getElementById('mobile-crcl-input');
+                    const dCrclClear = document.getElementById('desktop-clear-crcl-btn');
+                    const mCrclClear = document.getElementById('mobile-clear-crcl-btn');
                     const mCrclChip = document.getElementById('mobile-crcl-chip');
-                    if (dCrcl) dCrcl.value = state.crcl;
-                    if (mCrcl) mCrcl.value = state.crcl;
+                    const numCrcl = /^\d+(?:\.\d+)?$/.test(String(state.crcl || '').trim()) ? String(state.crcl).trim() : '';
+                    if (dCrcl && document.activeElement !== dCrcl) dCrcl.value = numCrcl;
+                    if (mCrcl && document.activeElement !== mCrcl) mCrcl.value = numCrcl;
+                    if (dCrclClear) dCrclClear.classList.toggle('hidden', !state.crcl);
+                    if (mCrclClear) mCrclClear.classList.toggle('hidden', !state.crcl);
                     if (mCrclChip) mCrclChip.textContent = state.crcl ? `CrCl ${state.crcl}` : 'CrCl';
 
                     // 篩選按鈕同步
@@ -3459,10 +3474,13 @@
                 },
 
                 setCrcl: (val) => {
-                    state.crcl = val || '';
+                    state.crcl = String(val ?? '').trim();
+                    const ptClcr = document.getElementById('pt-clcr');
+                    if (ptClcr && document.activeElement !== ptClcr) {
+                        ptClcr.value = state.crcl;
+                    }
                     storage.savePrefs();
                     ui.renderAll();
-                    if (val) utils.toast(`已套用 CrCl ${val} mL/min 判讀輔助`, 'info');
                 },
 
                 setParseMode: (mode) => {
@@ -4677,9 +4695,7 @@
                     const opInput = document.getElementById('pt-opdate');
                     if (opInput) opInput.value = state.surgeryDate || '';
                     const clcrInput = document.getElementById('pt-clcr');
-                    if (clcrInput && !clcrInput.value.trim() && state.crcl) {
-                        clcrInput.value = `${state.crcl} mL/min`;
-                    }
+                    if (clcrInput) clcrInput.value = state.crcl || '';
                     api.setExportDoc(docType === 'soap' ? 'soap' : 'handout');
                     api.updatePrintView();
                     api.regenerateSoap(false);
@@ -4829,11 +4845,13 @@
                     api.regenerateSoap(false);
                 },
 
-                // 匯出／SOAP 頁填寫 ClCr 時，即時自動連動主頁腎功能區間與停藥建議
+                // 匯出／SOAP 頁填寫 ClCr 時，即時雙向連動主頁腎功能實際數值與停藥建議
                 onPatientClcrChange: (val) => {
-                    const bucket = utils.mapClcrToBucket(val);
-                    if (bucket !== null && bucket !== state.crcl) {
-                        state.crcl = bucket;
+                    const trimmed = String(val ?? '').trim();
+                    const numOnly = trimmed.replace(/\s*ml\s*\/\s*min\s*$/i, '').trim();
+                    const nextCrcl = /^\d+(?:\.\d+)?$/.test(numOnly) ? numOnly : trimmed;
+                    if (nextCrcl !== state.crcl) {
+                        state.crcl = nextCrcl;
                         storage.savePrefs();
                         ui.renderAll();
                     }
