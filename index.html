@@ -5310,8 +5310,7 @@
                     document.getElementById('print-date').textContent = `${today.getFullYear() - 1911}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
 
                     const pt = api.getPatientInfo();
-                    const opDateObj = utils.parseYmd(pt.opDate);
-                    // 病人版不顯示「出血風險分級：高出血風險」，避免造成病人恐慌；手術日期與主治醫師已統一呈現於下方基本資料欄
+                    // 病人版不顯示「出血風險分級：高出血風險」，避免造成病人恐慌；精簡為 6 項必要基本資料以確保單頁 A4 完整容納注意事項
                     document.getElementById('print-meta-line').textContent = '請依下列建議時間暫停指定藥品，其餘常規藥物請依原醫囑繼續服用';
 
                     const fieldHtml = (label, val) => `
@@ -5321,22 +5320,14 @@
                                 ? `<strong class="text-slate-900 truncate">${utils.esc(val)}</strong>`
                                 : `<span class="flex-1 border-b border-slate-400 min-w-[36px] mb-0.5"></span>`}
                         </div>`;
-                    const opDateDisplay = opDateObj ? `${pt.opDate} (${utils.formatDateShort(opDateObj)})` : '';
-                    const dobDisplay = pt.dob ? `${pt.dob}${pt.ageStr ? ` (${pt.ageStr})` : ''}` : '';
                     const extraFields = [
                         fieldHtml('姓名', pt.name),
                         fieldHtml('性別', pt.gender),
                         fieldHtml('主治醫師', pt.doctor),
                         fieldHtml('身分證字號', pt.nid),
-                        fieldHtml('病歷號', pt.mrn),
-                        fieldHtml('手術日期', opDateDisplay),
-                        fieldHtml('出生日期(民國)', dobDisplay),
                         fieldHtml('最近一次 ClCr', pt.clcr),
                         fieldHtml('手術／處置', pt.procedure)
                     ];
-                    if (pt.diagnosis) {
-                        extraFields.push(`<div class="sm:col-span-3 print:col-span-3 flex items-end gap-1.5 min-w-0"><span class="text-slate-500 shrink-0">疾病史：</span><strong class="text-slate-900 break-words">${utils.esc(pt.diagnosis)}</strong></div>`);
-                    }
                     document.getElementById('print-patient-bar').innerHTML = extraFields.join('');
 
                     const onlyStop = document.getElementById('print-only-stop')?.checked;
