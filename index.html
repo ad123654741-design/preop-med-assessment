@@ -226,7 +226,8 @@
                 size: A4 portrait;
             }
             table { page-break-inside: auto; border-collapse: collapse !important; }
-            tr, .print-card { page-break-inside: avoid; break-inside: avoid; }
+            tr, .print-card, #print-alert-box, #print-handout-footer { page-break-inside: avoid !important; break-inside: avoid !important; }
+            #print-alert-box { border: 0.75pt solid #64748b !important; }
             thead { display: table-header-group; }
             .swiss-input { border-radius: 0 !important; }
             .swiss-outer-box {
@@ -1578,13 +1579,13 @@
                 </div>
 
                 <!-- 注意事項（預設勾選，可依需要取消勾選） -->
-                <div id="print-alert-box" class="mt-3.5 border border-slate-400 rounded-none p-2.5 bg-slate-50/40 text-[10.5px] leading-relaxed text-slate-700 space-y-1">
+                <div id="print-alert-box" class="break-inside-avoid mt-3.5 border border-slate-400 rounded-none p-2.5 bg-slate-50/40 text-[10.5px] leading-relaxed text-slate-700 space-y-1">
                     <div class="font-bold text-slate-900 mb-0.5">【注意事項】</div>
                     <p>1. 若預計提前住院準備手術，請務必將目前使用之全部藥品（含藥袋）一併攜至醫院，由醫療團隊協助說明與調整用藥。</p>
                     <p>2. 若於手術前因其他就醫開立新藥品（或新增保健品／中藥），請主動告知醫師或藥師另行評估。</p>
                 </div>
 
-                <div class="mt-5 pt-3 border-t border-slate-400 flex justify-between items-end text-xs text-slate-700">
+                <div id="print-handout-footer" class="mt-5 pt-3 border-t border-slate-400 flex justify-between items-end text-xs text-slate-700">
                     <div>
                         <p>評估藥師簽章：__________________________</p>
                     </div>
