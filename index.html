@@ -1321,7 +1321,7 @@
                     </div>
                 </div>
 
-                <!-- 建議單專屬：勾選匯出／列印欄位（外觀圖片＋僅匯出需停藥預設勾選；藥理分類、復藥時機、臨床注意事項預設不勾選） -->
+                <!-- 建議單專屬：勾選匯出／列印欄位（外觀圖片＋僅匯出需停藥＋注意事項預設勾選；藥理分類、復藥時機預設不勾選） -->
                 <div id="handout-controls" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-2" id="print-col-toggles">
                         <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-indigo-700"><input type="checkbox" checked value="image" onchange="app.updatePrintView()" class="accent-indigo-600"> 外觀圖片（下方大圖）</label>
@@ -1338,7 +1338,7 @@
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="note" onchange="app.updatePrintView()" class="accent-clinical-600"> 備註</label>
                         <span class="text-slate-300">|</span>
                         <label class="flex items-center gap-1.5 cursor-pointer text-rose-700 font-bold"><input type="checkbox" id="print-only-stop" checked onchange="app.updatePrintView()" class="accent-rose-600"> 僅匯出需停藥品項</label>
-                        <label class="flex items-center gap-1.5 cursor-pointer text-amber-800 font-bold"><input type="checkbox" id="print-include-alert" onchange="app.updatePrintView()" class="accent-amber-600"> 附臨床注意事項</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer text-amber-800 font-bold"><input type="checkbox" id="print-include-alert" checked onchange="app.updatePrintView()" class="accent-amber-600"> 注意事項</label>
                     </div>
                 </div>
 
@@ -1577,12 +1577,11 @@
                     <div id="print-photo-grid" class="grid gap-2.5"></div>
                 </div>
 
-                <!-- 臨床注意事項（預設不勾選，可依需要勾選附加） -->
-                <div id="print-alert-box" class="hidden mt-3.5 border border-slate-400 rounded-none p-2.5 bg-slate-50/40 text-[10.5px] leading-relaxed text-slate-700 space-y-1">
-                    <div class="font-bold text-slate-900 mb-0.5">【臨床評估注意事項】</div>
-                    <p>1. <strong class="text-rose-600 font-bold">本停藥建議僅供參考</strong>，實際執行前請綜合評估病人適應症、手術出血風險、停藥栓塞風險、腎功能及服藥順從性，並確認病人有無使用保健食品、中草藥或自費藥，應與原處方醫師及執刀醫師討論，<strong class="text-rose-600 font-bold">務必以個別化評估為原則</strong>。</p>
-                    <p>2. 下列高栓塞風險情況，建議停藥前先照會原處方醫師：心肌梗塞後 12 個月內、冠狀動脈支架置入後 6 個月內、腦中風後 3 個月內、深部靜脈栓塞後 1 個月內、頭頸部動脈支架。若屬極低出血風險處置，Aspirin 與 DOAC 可考慮不停藥；INR 穩定者 Warfarin 建議續用。</p>
-                    <p>3. ACEI / ARB 若用於心衰竭或難治型高血壓，請依臨床狀況決定是否停用；Sacubitril/Valsartan 術前效益與風險資料仍有限，建議審慎評估；心衰竭病人使用利尿劑則依體液狀態判斷。</p>
+                <!-- 注意事項（預設勾選，可依需要取消勾選） -->
+                <div id="print-alert-box" class="mt-3.5 border border-slate-400 rounded-none p-2.5 bg-slate-50/40 text-[10.5px] leading-relaxed text-slate-700 space-y-1">
+                    <div class="font-bold text-slate-900 mb-0.5">【注意事項】</div>
+                    <p>1. 若預計提前住院準備手術，請務必將目前使用之全部藥品（含藥袋）一併攜至醫院，由醫療團隊協助說明與調整用藥。</p>
+                    <p>2. 若於手術前因其他就醫開立新藥品（或新增保健品／中藥），請主動告知醫師或藥師另行評估。</p>
                 </div>
 
                 <div class="mt-5 pt-3 border-t border-slate-400 flex justify-between items-end text-xs text-slate-700">
@@ -4982,15 +4981,15 @@
                             <tr class="border-b border-slate-300">
                                 ${tdCell('姓名', pt.name, 'border-r border-slate-300')}
                                 ${tdCell('性別', pt.gender, 'border-r border-slate-300')}
-                                ${tdCell('出生日期', dobDisplay)}
+                                ${tdCell('主治醫師', pt.doctor)}
                             </tr>
                             <tr class="border-b border-slate-300">
                                 ${tdCell('身分證字號', pt.nid, 'border-r border-slate-300')}
                                 ${tdCell('病歷號', pt.mrn, 'border-r border-slate-300')}
-                                ${tdCell('主治醫師', pt.doctor)}
+                                ${tdCell('手術日期', opDateDisplay)}
                             </tr>
                             <tr class="border-b border-slate-300">
-                                ${tdCell('手術日期', opDateDisplay, 'border-r border-slate-300')}
+                                ${tdCell('出生日期', dobDisplay, 'border-r border-slate-300')}
                                 ${tdCell('最近一次 ClCr', pt.clcr, 'border-r border-slate-300')}
                                 ${tdCell('手術／處置', pt.procedure)}
                             </tr>
@@ -5312,12 +5311,8 @@
 
                     const pt = api.getPatientInfo();
                     const opDateObj = utils.parseYmd(pt.opDate);
-                    // 病人版不顯示「出血風險分級：高出血風險」，避免造成病人恐慌
-                    const metaParts = [];
-                    if (opDateObj) metaParts.push(`預計手術日期：${pt.opDate} (${utils.formatDateShort(opDateObj)})`);
-                    if (pt.doctor) metaParts.push(`主治醫師：${pt.doctor}`);
-                    if (metaParts.length === 0) metaParts.push('請依下列建議時間暫停指定藥品，其餘常規藥物請依原醫囑繼續服用');
-                    document.getElementById('print-meta-line').textContent = metaParts.join('　｜　');
+                    // 病人版不顯示「出血風險分級：高出血風險」，避免造成病人恐慌；手術日期與主治醫師已統一呈現於下方基本資料欄
+                    document.getElementById('print-meta-line').textContent = '請依下列建議時間暫停指定藥品，其餘常規藥物請依原醫囑繼續服用';
 
                     const fieldHtml = (label, val) => `
                         <div class="flex items-end gap-1.5 min-w-0">
@@ -5326,15 +5321,19 @@
                                 ? `<strong class="text-slate-900 truncate">${utils.esc(val)}</strong>`
                                 : `<span class="flex-1 border-b border-slate-400 min-w-[36px] mb-0.5"></span>`}
                         </div>`;
-                    const extraFields = [];
-                    extraFields.push(fieldHtml('姓名', pt.name));
-                    extraFields.push(fieldHtml('病歷號', pt.mrn));
-                    extraFields.push(fieldHtml('手術／處置', pt.procedure));
-                    if (pt.gender || pt.dob || pt.nid) {
-                        extraFields.push(fieldHtml('性別', pt.gender));
-                        extraFields.push(fieldHtml('出生日期', pt.dob ? `${pt.dob}${pt.ageStr ? ` (${pt.ageStr})` : ''}` : ''));
-                        extraFields.push(fieldHtml('身分證字號', pt.nid));
-                    }
+                    const opDateDisplay = opDateObj ? `${pt.opDate} (${utils.formatDateShort(opDateObj)})` : '';
+                    const dobDisplay = pt.dob ? `${pt.dob}${pt.ageStr ? ` (${pt.ageStr})` : ''}` : '';
+                    const extraFields = [
+                        fieldHtml('姓名', pt.name),
+                        fieldHtml('性別', pt.gender),
+                        fieldHtml('主治醫師', pt.doctor),
+                        fieldHtml('身分證字號', pt.nid),
+                        fieldHtml('病歷號', pt.mrn),
+                        fieldHtml('手術日期', opDateDisplay),
+                        fieldHtml('出生日期(民國)', dobDisplay),
+                        fieldHtml('最近一次 ClCr', pt.clcr),
+                        fieldHtml('手術／處置', pt.procedure)
+                    ];
                     if (pt.diagnosis) {
                         extraFields.push(`<div class="sm:col-span-3 print:col-span-3 flex items-end gap-1.5 min-w-0"><span class="text-slate-500 shrink-0">疾病史：</span><strong class="text-slate-900 break-words">${utils.esc(pt.diagnosis)}</strong></div>`);
                     }
