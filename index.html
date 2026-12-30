@@ -343,7 +343,7 @@
                     <div class="flex items-center gap-2">
                         <h1 class="text-sm lg:text-base font-bold tracking-wide truncate">術前用藥評估系統</h1>
                     </div>
-                    <p class="hidden lg:block text-[11px] text-slate-400 leading-none mt-0.5">製作者：其仁藥師 &copy; 2026｜雲端即時連動</p>
+                    <p class="hidden lg:block text-[11px] text-slate-400 leading-none mt-0.5">製作者：其仁藥師 &copy; 2026｜病患資料不上傳雲端</p>
                 </div>
             </div>
 
@@ -378,6 +378,9 @@
                     </a>
                     <a href="https://mcp.fda.gov.tw/" target="_blank" rel="noopener" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-100 transition-colors">
                         <i class="ph ph-book-open-text text-sm"></i> 仿單
+                    </a>
+                    <a href="./user-guide.pdf" target="_blank" rel="noopener" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-100 transition-colors" title="開啟電腦網頁版圖文操作說明手冊 PDF">
+                        <i class="ph ph-question text-sm"></i> 操作說明
                     </a>
                     <button onclick="app.copySummary('patient')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-100 transition-colors" title="複製病人衛教用停藥清單">
                         <i class="ph ph-user-list text-sm"></i> 衛教文字
@@ -483,7 +486,10 @@
                     </div>
 
                     <div class="flex-1 min-w-0 relative">
-                        <textarea id="desktop-raw-text" rows="1" class="field-control px-3 py-1.5 text-xs resize-none leading-5 block whitespace-nowrap overflow-hidden" placeholder="可直接於雲端藥歷網頁 Ctrl+A 全選複製貼上、貼上 UD 處方，或每行一筆藥名…"></textarea>
+                        <textarea id="desktop-raw-text" rows="1" oninput="app.syncRawTextClearBtn('desktop')" class="field-control pl-3 pr-8 py-1.5 text-xs resize-none leading-5 block whitespace-nowrap overflow-hidden" placeholder="可直接於雲端藥歷網頁 Ctrl+A 全選複製貼上、貼上 UD 處方，或每行一筆藥名…"></textarea>
+                        <button type="button" id="desktop-raw-clear-btn" onclick="app.clearRawText('desktop')" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/80 flex items-center justify-center transition-colors" title="清除貼上內容">
+                            <i class="ph-bold ph-x text-xs"></i>
+                        </button>
                     </div>
 
                     <button onclick="app.loadDemoData('desktop')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold shrink-0 transition-colors" title="帶入模擬雲端藥歷測試資料">
@@ -3606,6 +3612,7 @@
                     parsed.forEach(m => clinical.matchSingleMed(m));
                     medList = [...medList, ...parsed];
                     ta.value = '';
+                    api.syncRawTextClearBtn(source);
                     storage.save();
                     state.mobileListPage = 1;
                     ui.renderAll();
@@ -3642,12 +3649,32 @@
                         ].join('\n');
 
                     const ta = document.getElementById(source === 'mobile' ? 'mobile-raw-text' : 'desktop-raw-text');
-                    if (ta) ta.value = demoText;
+                    if (ta) {
+                        ta.value = demoText;
+                        api.syncRawTextClearBtn(source);
+                    }
                     if (autoParse) {
                         await api.parseAndAdd(source);
                     } else {
                         utils.toast('已帶入模擬範例，點「解析並比對」即可體驗', 'info');
                     }
+                },
+
+                syncRawTextClearBtn: (source = 'desktop') => {
+                    if (source !== 'desktop') return;
+                    const ta = document.getElementById('desktop-raw-text');
+                    const btn = document.getElementById('desktop-raw-clear-btn');
+                    if (!ta || !btn) return;
+                    btn.classList.toggle('hidden', !ta.value);
+                },
+
+                clearRawText: (source = 'desktop') => {
+                    const ta = document.getElementById(source === 'mobile' ? 'mobile-raw-text' : 'desktop-raw-text');
+                    if (ta) {
+                        ta.value = '';
+                        ta.focus();
+                    }
+                    api.syncRawTextClearBtn(source);
                 },
 
                 matchAllPreop: async () => {
@@ -4472,6 +4499,7 @@
                         const el = document.getElementById(id);
                         if (el) el.value = '';
                     });
+                    api.syncRawTextClearBtn('desktop');
                     document.getElementById('mobile-list-search-clear')?.classList.add('hidden');
 
                     // 清空所有 10 項病人基本資料（保留評估藥師姓名方便同一藥師連續作業）
@@ -5092,13 +5120,13 @@
                             : '併用保健品／中藥／自費藥（需一併納入術前停藥考量）';
                         let consultClause = '';
                         if (adhereTxt && isNoOtc) {
-                            consultClause = `，經評估${adhereTxt}且無併用具活血或抗血小板作用之保健品／中藥／自費藥`;
+                            consultClause = `，經評估${adhereTxt}且無併用需調整之保健品／中藥／自費藥`;
                         } else if (adhereTxt && (isHasOtc || otcDetail)) {
                             consultClause = `，經評估${adhereTxt}，惟自述有${otcClauseTxt}`;
                         } else if (adhereTxt) {
                             consultClause = `，經評估${adhereTxt}`;
                         } else if (isNoOtc) {
-                            consultClause = '，經詢問無併用具活血或抗血小板作用之保健品／中藥／自費藥';
+                            consultClause = '，經詢問無併用需調整之保健品／中藥／自費藥';
                         } else if (isHasOtc || otcDetail) {
                             consultClause = `，自述有${otcClauseTxt}`;
                         }
