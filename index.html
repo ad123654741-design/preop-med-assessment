@@ -456,7 +456,7 @@
                                 <i class="ph ph-flask text-blue-600 text-sm"></i> 腎功能 CrCl
                             </label>
                             <div class="relative flex items-center">
-                                <input type="number" id="desktop-crcl-input" min="0" max="300" step="0.1" inputmode="decimal" oninput="app.setCrcl(this.value)" class="field-control !w-28 pl-2.5 pr-7 py-1 text-xs font-medium font-mono" placeholder="例：58">
+                                <input type="text" id="desktop-crcl-input" inputmode="decimal" autocomplete="off" oninput="app.setCrcl(this.value)" class="field-control !w-24 pl-2.5 pr-7 py-1 text-xs font-medium font-mono" placeholder="例：58">
                                 <button type="button" id="desktop-clear-crcl-btn" onclick="app.setCrcl('')" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5 rounded hover:bg-slate-100" title="清除腎功能數值">
                                     <i class="ph ph-x text-xs"></i>
                                 </button>
@@ -938,7 +938,7 @@
                     <label for="mobile-crcl-input" class="block text-xs font-bold text-slate-700 mb-1.5">腎功能 CrCl（輸入實際數值，輔助判讀 DOAC 停藥天數）</label>
                     <div class="flex items-center gap-2">
                         <div class="relative flex-1">
-                            <input type="number" id="mobile-crcl-input" min="0" max="300" step="0.1" inputmode="decimal" oninput="app.setCrcl(this.value)" class="field-control pl-3 pr-8 py-2 text-xs font-medium font-mono" placeholder="例：58 或 42.5">
+                            <input type="text" id="mobile-crcl-input" inputmode="decimal" autocomplete="off" oninput="app.setCrcl(this.value)" class="field-control pl-3 pr-8 py-2 text-xs font-medium font-mono" placeholder="例：58 或 42.5">
                             <button type="button" id="mobile-clear-crcl-btn" onclick="app.setCrcl('')" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 active:text-slate-700 p-1" title="清除腎功能數值">
                                 <i class="ph ph-x text-xs"></i>
                             </button>
